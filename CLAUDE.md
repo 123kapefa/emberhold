@@ -1,6 +1,8 @@
 # Emberhold — правила для агентов
 
-- Документация в репозитории: игра, план и решения — `Docs/global/`, всё техническое — `Docs/tech/`. Решение по механике или процессу записывай туда в том же PR.
-- Структура проекта и правила кода — `README.md`.
-- Тесты Unity — только `Tools/unity-tests.sh` (см. `Docs/tech/testing.md`), Unity на Маке один на всех.
-- Порядок работы и ревью перед мержем — `Docs/tech/workflow.md`.
+- **Игра:** вход — `Docs/global/README.md`. Сначала концепт (`Docs/global/concept.md`), потом ТЗ нужной системы в `Docs/global/game-design/`. Строим только разделы ✅ и 🚧; 💬 — ждёт решения владельца.
+- **Документы пишет агент, подтверждает владелец.** Записывать только решения владельца; решение по механике — в ТЗ в том же PR; идеи — в `Docs/global/ideas.md`, не в ТЗ; правка владельца по качеству — правилом в `Docs/global/quality-attributes.md`.
+- **Как работать:** `Docs/tech/agent-rules.md` (кто что решает, готовность, дефекты, отчёт) и `Docs/tech/workflow.md` (карточки, ветки, ревью перед мержем).
+- **Код:** структура и правила — `README.md`, архитектура — `Docs/tech/architecture.md`.
+- **Тесты Unity** — только `Tools/unity-tests.sh` (см. `Docs/tech/testing.md`): Unity на Маке один на всех.
+- **Арт:** `Docs/global/art-direction.md`.

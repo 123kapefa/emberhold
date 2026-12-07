@@ -115,3 +115,6 @@ InitTestScene*.unity*
 .DS_Store
 .idea/
 .vscode/
+
+# Настройки Obsidian (Docs/ открывают как хранилище для просмотра)
+.obsidian/
