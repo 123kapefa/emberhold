@@ -1,0 +1,64 @@
+<title>Пластилиновый Emberhold</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: тёмная доска, как в референсе; рендеры Blender на сером студийном фоне, подписи моноширинным жёлтым. */
+:root {
+  --board: #18191c;
+  --panel: #1f2023;
+  --line: #34363b;
+  --fg: #e9e6df;
+  --muted: #9a978f;
+  --label: #e3c35c;
+  --font-display: "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { background: var(--board); color: var(--fg); }
+body { font-family: var(--font-body); line-height: 1.5; }
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 24px;
+}
+header { display: grid; gap: 8px; max-width: 70ch; }
+.step { font-family: var(--font-mono); font-size: 12px; color: var(--label); letter-spacing: 0.06em; text-transform: uppercase; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 6px; }
+figure { margin: 0; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+figcaption { font-family: var(--font-mono); font-size: 11px; color: var(--label); padding: 3px 4px 4px; display: flex; justify-content: space-between; gap: 8px; }
+figcaption i { font-style: normal; color: var(--muted); }
+figure a { display: block; }
+figure a:focus-visible { outline: 2px solid var(--label); outline-offset: 2px; }
+figure img { width: 100%; max-width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #8a8a8a; }
+.notes { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 13px; display: grid; gap: 2px; max-width: 80ch; }
+.notes b { color: var(--fg); font-weight: 500; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="step">Лес · Blender</div>
+    <h1>Пластилиновый Emberhold</h1>
+    <p>Модели нашей игры в стиле референса: крупные игрушечные формы, матовая глина, мягкий рассеянный свет, серый студийный фон. Модели собирает скрипт для Blender, рендер Cycles. Эти же модели потом можно выгрузить в Unity.</p>
+  </header>
+  <div class="board">
+    <figure><figcaption><span>01_tree_pine</span><i>Сосна</i></figcaption><a href="clay/01_tree_pine.jpg"><img src="clay/01_tree_pine.jpg" alt="Сосна, пластилиновая модель"></a></figure>
+    <figure><figcaption><span>02_tree_cedar</span><i>Кедр</i></figcaption><a href="clay/02_tree_cedar.jpg"><img src="clay/02_tree_cedar.jpg" alt="Кедр, пластилиновая модель"></a></figure>
+    <figure><figcaption><span>03_tree_birch</span><i>Берёза</i></figcaption><a href="clay/03_tree_birch.jpg"><img src="clay/03_tree_birch.jpg" alt="Берёза, пластилиновая модель"></a></figure>
+    <figure><figcaption><span>04_bush</span><i>Куст</i></figcaption><a href="clay/04_bush.jpg"><img src="clay/04_bush.jpg" alt="Куст, пластилиновая модель"></a></figure>
+    <figure><figcaption><span>05_bush_picked</span><i>Куст обобран</i></figcaption><a href="clay/05_bush_picked.jpg"><img src="clay/05_bush_picked.jpg" alt="Куст обобран, пластилиновая модель"></a></figure>
+    <figure><figcaption><span>07_stump_pine</span><i>Пень сосны</i></figcaption><a href="clay/07_stump_pine.jpg"><img src="clay/07_stump_pine.jpg" alt="Пень сосны, пластилиновая модель"></a></figure>
+    <figure><figcaption><span>08_stump_cedar</span><i>Пень кедра</i></figcaption><a href="clay/08_stump_cedar.jpg"><img src="clay/08_stump_cedar.jpg" alt="Пень кедра, пластилиновая модель"></a></figure>
+    <figure><figcaption><span>09_stump_birch</span><i>Пень берёзы</i></figcaption><a href="clay/09_stump_birch.jpg"><img src="clay/09_stump_birch.jpg" alt="Пень берёзы, пластилиновая модель"></a></figure>
+  </div>
+  <ul class="notes">
+    <li><b>Правила стиля</b> — что нравится и чего не делать: <code>Docs/global/clay-style.md</code>.</li>
+    <li>Скрипт моделей и рендера: <code>Tools/clay/forest.py</code>.</li>
+  </ul>
+</div>
