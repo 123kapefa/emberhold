@@ -1595,9 +1595,9 @@ def studio(objs):
     cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
 
 
-def main():
+def main(models=None):
     os.makedirs(OUT, exist_ok=True)
-    for slug, name, build in MODELS:
+    for slug, name, build in (models or MODELS):
         if ONLY and slug not in ONLY and slug.split('_', 1)[1] not in ONLY: continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         setup_render(); srand(sum(map(ord, slug)))
@@ -1611,4 +1611,5 @@ def main():
             print('rendered', slug + suffix)
 
 
-main()
+if __name__ == '__main__':
+    main()

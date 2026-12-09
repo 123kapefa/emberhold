@@ -115,3 +115,6 @@ InitTestScene*.unity*
 .DS_Store
 .idea/
 .vscode/
+
+# кэш Python (Tools/clay)
+__pycache__/

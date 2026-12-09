@@ -4,7 +4,7 @@
 
 | Макет | Файл | Дата | Карточки |
 |---|---|---|---|
-| Пластилиновый стиль: деревья, кусты, пни (рендеры Blender, скрипт `Tools/clay/forest.py`, правила — [clay-style.md](clay-style.md)) | [clay-style.html](mockups/clay-style.html) | 2026-12-06 | |
+| Пластилиновый стиль: деревья, кусты, пни, валун, ресурсы, поддоны, костёр (рендеры Blender, скрипты `Tools/clay/`, правила — [clay-style.md](clay-style.md)) | [clay-style.html](mockups/clay-style.html) | 2026-12-06 | |
 | Карта игры: сутки, свет, ресурсы, мир, биомы, враги, этапы | [game-map/index.html](mockups/game-map/index.html) | 2026-11-01 | #131 |
 | Лестница огней: ступени источников света, перенос очага | [light-ladder.html](mockups/light-ladder.html) | 2026-11-01 | Механики 2 |
 | Откуда приходят существа: истоки, коридоры, рост угрозы | [creature-spawns.html](mockups/creature-spawns.html) | 2026-11-01 | Механики 2 |
