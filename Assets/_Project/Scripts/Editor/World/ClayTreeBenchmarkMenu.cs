@@ -57,7 +57,7 @@ namespace Emberhold.Editor.World
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
-            Debug.Log("[ClayTreeBenchmark] Сцена собрана: " + ScenePath + ". Нажмите Play — замер идёт сам, итог на экране и в консоли.");
+            Debug.Log("[ClayTreeBenchmark] Сцена собрана: " + ScenePath + ". Нажмите Play — замер идёт сам (около минуты), итог на экране и в консоли.");
         }
     }
 }

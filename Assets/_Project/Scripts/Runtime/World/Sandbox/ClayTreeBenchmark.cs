@@ -10,8 +10,10 @@ namespace Emberhold.World.Sandbox
     /// <summary>
     /// Замер нагрузки пластилиновых деревьев: сажает лес из <see cref="counts"/> сосен сеткой со случайным сдвигом,
     /// сначала нынешней гранёной моделью (<see cref="TreeMeshBuilder"/>), потом игровой пластилиновой (FBX с LOD0–LOD2),
-    /// и в каждом прогоне меряет среднее и худшее время кадра, пока камера медленно облетает лес. Ввод не нужен:
-    /// прогоны идут сами, итог — таблица на экране и в консоли. Сцену собирает меню Emberhold → Sandbox → Clay Tree Benchmark.
+    /// и в каждом прогоне меряет медиану, 95-й процентиль и самый долгий кадр, пока камера медленно облетает лес.
+    /// На время замера снимается предел кадров игры (FrameRateCap, 60), иначе быстрые прогоны упираются в потолок.
+    /// Ввод не нужен: прогоны идут сами, итог — таблица на экране и в консоли. Сцену собирает меню
+    /// Emberhold → Sandbox → Clay Tree Benchmark.
     /// </summary>
     public sealed class ClayTreeBenchmark : MonoBehaviour
     {
@@ -25,10 +27,10 @@ namespace Emberhold.World.Sandbox
         [Tooltip("Материал пластилиновой модели (albedo + карта нормалей).")]
         [SerializeField] private Material clayMaterial;
         [Tooltip("Сколько деревьев в каждом прогоне.")]
-        [SerializeField] private int[] counts = { 500, 2000 };
+        [SerializeField] private int[] counts = { 500, 2000, 5000 };
         [Tooltip("Расстояние между деревьями, блоков.")]
         [SerializeField] private float spacing = 3f;
-        [SerializeField] private float warmupSeconds = 2f;
+        [SerializeField] private float warmupSeconds = 3f;
         [SerializeField] private float measureSeconds = 6f;
         [SerializeField] private UnityEngine.Camera benchCamera;
 
@@ -37,6 +39,8 @@ namespace Emberhold.World.Sandbox
         private string status = "";
         private float smoothedMs;
         private Mesh facetedMesh;
+        private int savedTargetFrameRate;
+        private int savedVSync;
 
         private void Start()
         {
@@ -47,6 +51,8 @@ namespace Emberhold.World.Sandbox
                 return;
             }
             benchCamera ??= UnityEngine.Camera.main;
+            savedTargetFrameRate = Application.targetFrameRate; savedVSync = QualitySettings.vSyncCount;
+            Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0;   // без потолка: меряем, сколько машина реально успевает
             facetedMesh = TreeMeshBuilder.Build(species, 0);
             StartCoroutine(Run());
         }
@@ -71,11 +77,10 @@ namespace Emberhold.World.Sandbox
                     var frames = new List<float>();
                     yield return Orbit(measureSeconds, count, frames);
                     frames.Sort();
-                    var avg = 0f;
-                    foreach (var f in frames) avg += f;
-                    avg /= Mathf.Max(1, frames.Count);
+                    var median = frames.Count > 0 ? frames[frames.Count / 2] : 0f;
                     var p95 = frames.Count > 0 ? frames[Mathf.Min(frames.Count - 1, (int)(frames.Count * 0.95f))] : 0f;
-                    results.Add($"{label}: {avg:0.0} мс в среднем ({1000f / Mathf.Max(0.01f, avg):0} FPS), 95% кадров не дольше {p95:0.0} мс");
+                    var worst = frames.Count > 0 ? frames[^1] : 0f;
+                    results.Add($"{label}: медиана {median:0.0} мс ({1000f / Mathf.Max(0.01f, median):0} FPS), 95% кадров ≤ {p95:0.0} мс, худший {worst:0} мс");
                     Debug.Log("[ClayTreeBenchmark] " + results[^1]);
                 }
             }
@@ -172,6 +177,7 @@ namespace Emberhold.World.Sandbox
 
         private void OnDestroy()
         {
+            Application.targetFrameRate = savedTargetFrameRate; QualitySettings.vSyncCount = savedVSync;
             if (facetedMesh != null) Destroy(facetedMesh);
         }
     }
