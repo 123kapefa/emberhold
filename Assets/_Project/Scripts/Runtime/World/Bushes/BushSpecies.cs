@@ -40,6 +40,13 @@ namespace Emberhold.World.Bushes
         [Range(1, 8)]
         [SerializeField] private int variants = 3;
 
+        [Header("Пластилиновая модель")]
+        [Tooltip("Игровая пластилиновая модель зелёного куста (FBX с LOD из Tools/clay/game_export.py). Пусто — гранёная модель.\n" +
+                 "Ставится сама при импорте Clay<имя ассета>.fbx (ClayModelPostprocessor).")]
+        [SerializeField] private GameObject clayModel;
+        [Tooltip("Пластилиновый обобранный куст (Clay<имя ассета>Picked.fbx).")]
+        [SerializeField] private GameObject clayBareModel;
+
         public string DisplayName => displayName;
         public float Durability => durability;
         public string ItemId => string.IsNullOrEmpty(itemId) ? "grass" : itemId;
@@ -50,6 +57,8 @@ namespace Emberhold.World.Bushes
         public Color LeafColor => leafColor;
         public Color TwigColor => twigColor;
         public int Variants => Mathf.Max(1, variants);
+        public GameObject ClayModel => clayModel;
+        public GameObject ClayBareModel => clayBareModel;
 
         /// <summary>Высота голого куста: ветки ниже листвы.</summary>
         public float BareHeight => height * 0.6f;

@@ -4,7 +4,9 @@
 
 Запуск (Blender 5.x, без окна):
     blender -b -P Tools/clay/game_export.py -- <папка вывода> <модель> [LOD0,LOD1,LOD2 в треугольниках] [размер текстуры]
+                                                [выдвижение клетки,дальность луча]
 Например: blender -b -P Tools/clay/game_export.py -- Assets/_Project/Art/Models/Clay 01_tree_pine 4000,1200,350 1024
+Кусты из тонких листьев — с короткими лучами запекания: ... 04_bush 6000,2000 1024 0.015,0.04
 
 Что выходит в папке: <имя>.fbx (объекты <имя>_LOD0.._LOD2 — Unity сам собирает из них LODGroup),
 <имя>_albedo.png, <имя>_normal.png и <имя>_report.txt с числами.
@@ -21,7 +23,11 @@ OUT = os.path.abspath(ARGV[0]) if ARGV else '/tmp/clay_game'
 SLUG = ARGV[1] if len(ARGV) > 1 else '01_tree_pine'
 TARGETS = [int(x) for x in (ARGV[2] if len(ARGV) > 2 else '4000,1200,350').split(',')]
 TEX = int(ARGV[3]) if len(ARGV) > 3 else 1024
-NAME = {'01_tree_pine': 'ClayPine', '02_tree_cedar': 'ClayCedar', '03_tree_birch': 'ClayBirch'}.get(SLUG, 'Clay_' + SLUG)
+# запекание: насколько выдвигать «клетку» и как далеко искать исходник; у тонких листьев — мало, иначе лучи цепляют соседний лист
+EXTRUSION, MAX_RAY = [float(x) for x in (ARGV[4] if len(ARGV) > 4 else '0.06,0.3').split(',')]
+NAME = {'01_tree_pine': 'ClayPine', '02_tree_cedar': 'ClayCedar', '03_tree_birch': 'ClayBirch',
+        '07_stump_pine': 'ClayPineStump', '08_stump_cedar': 'ClayCedarStump', '09_stump_birch': 'ClayBirchStump',
+        '04_bush': 'ClayBush', '05_bush_picked': 'ClayBushPicked'}.get(SLUG, 'Clay_' + SLUG)
 
 
 def find_build(slug):
@@ -76,7 +82,7 @@ def bake(high, low, kind, img):
     for n in nt.nodes: n.select = False
     node.select = True; nt.nodes.active = node
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 16
-    sc.render.bake.use_selected_to_active = True; sc.render.bake.cage_extrusion = 0.04; sc.render.bake.max_ray_distance = 0.12
+    sc.render.bake.use_selected_to_active = True; sc.render.bake.cage_extrusion = EXTRUSION; sc.render.bake.max_ray_distance = MAX_RAY
     sc.render.bake.margin = 8
     if kind == 'DIFFUSE':
         sc.render.bake.use_pass_direct = False; sc.render.bake.use_pass_indirect = False; sc.render.bake.use_pass_color = True
@@ -84,6 +90,22 @@ def bake(high, low, kind, img):
     high.select_set(True); low.select_set(True); bpy.context.view_layer.objects.active = low
     bpy.ops.object.bake(type=kind)
     nt.nodes.remove(node)
+
+
+def fill(img, rgba):
+    img.pixels.foreach_set(list(rgba) * (img.size[0] * img.size[1]))
+
+
+def tame_normals(img, min_z=0.55):
+    """Нормали, отклонённые больше чем на ~57°, — промахи запекания (луч попал в соседний лист или изнанку):
+    в игре они дают чёрные пятна. Такие пиксели заменяются плоской нормалью."""
+    import array
+    px = array.array('f', [0.0]) * (img.size[0] * img.size[1] * 4); img.pixels.foreach_get(px)
+    bad = 0
+    for i in range(0, len(px), 4):
+        if px[i + 2] * 2 - 1 < min_z:
+            px[i] = px[i + 1] = 0.5; px[i + 2] = 1.0; bad += 1
+    img.pixels.foreach_set(px); print(f'REPORT нормали: выправлено {bad} пикселей')
 
 
 def game_material(name, albedo, normal):
@@ -109,9 +131,16 @@ def main():
     lod0 = decimate_to(high, NAME + '_LOD0', TARGETS[0])
     lod0.data.materials.clear(); bake_mat = bpy.data.materials.new('bake'); bake_mat.use_nodes = True; lod0.data.materials.append(bake_mat)
     smart_uv(lod0)
-    albedo = bpy.data.images.new(NAME + '_albedo', TEX, TEX); normal = bpy.data.images.new(NAME + '_normal', TEX, TEX)
-    normal.colorspace_settings.name = 'Non-Color'
+    # фон текстур — средний цвет модели и плоская нормаль: где запекание не нашло поверхность, не будет чёрных дыр
+    ca = high.data.color_attributes.get('col'); avg = [0.0, 0.0, 0.0]
+    if ca:
+        n = len(ca.data); step = max(1, n // 5000); k = 0
+        for i in range(0, n, step): c = ca.data[i].color; avg = [avg[j] + c[j] for j in range(3)]; k += 1
+        avg = [x / max(1, k) for x in avg]
+    albedo = bpy.data.images.new(NAME + '_albedo', TEX, TEX); fill(albedo, (*avg, 1))
+    normal = bpy.data.images.new(NAME + '_normal', TEX, TEX); normal.colorspace_settings.name = 'Non-Color'; fill(normal, (0.5, 0.5, 1.0, 1))
     bake(high, lod0, 'DIFFUSE', albedo); bake(high, lod0, 'NORMAL', normal)
+    tame_normals(normal)
     for img in (albedo, normal):
         img.filepath_raw = os.path.join(OUT, img.name + '.png'); img.file_format = 'PNG'; img.save()
     gm = game_material(NAME, albedo, normal)

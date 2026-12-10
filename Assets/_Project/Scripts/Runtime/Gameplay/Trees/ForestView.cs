@@ -14,11 +14,13 @@ namespace Emberhold.Gameplay.Trees
     /// <summary>
     /// Лес в сцене: при старте рассаживает деревья по профилям местности мира (фон и зоны, <see cref="ForestScatter"/>;
     /// у каждого огня сцены роща на краю круга света),
-    /// показывает каждое гранёной моделью вида (<see cref="TreeMeshBuilder"/>) и убирает упавшие. Упавшее дерево кладёт поленья
+    /// показывает каждое пластилиновой моделью вида (<see cref="TreeSpecies.ClayModel"/>, FBX с LOD; без неё — гранёной,
+    /// <see cref="TreeMeshBuilder"/>) и убирает упавшие. Упавшее дерево кладёт поленья
     /// в те же ресурсы на земле, что и камень (<see cref="DroppedItemsView"/>). На месте срубленного остаётся пень. Рубят деревья рабочие (WorkerCrew),
     /// приказ рубить ставит игрок инструментом 5 (BlockEditController).
     /// Здесь же кусты (#88, <see cref="Thicket"/>): рассаживаются после деревьев (<see cref="BushScatter"/>; у каждого огня несколько
-    /// в свету), показываются гранёной моделью (<see cref="BushMeshBuilder"/>): зелёный — с листвой, срезанный — голые ветки.
+    /// в свету), показываются пластилиновой моделью вида (без неё — гранёной, <see cref="BushMeshBuilder"/>): зелёный — с листвой,
+    /// срезанный — обобранный.
     /// Голые кусты отрастают по игровому времени смены суток (<see cref="DayNightCycle"/>).
     /// </summary>
     public sealed class ForestView : MonoBehaviour
@@ -55,6 +57,13 @@ namespace Emberhold.Gameplay.Trees
         private readonly Dictionary<Bush, BushVisual> bushVisuals = new();
         private readonly List<Bush> bushesGone = new();
         private readonly Dictionary<(BushSpecies species, int variant, bool bare), Mesh> bushMeshes = new();
+        // Верх пластилиновой модели над её основанием, в единицах модели: по нему модель масштабируется под высоту вида.
+        private readonly Dictionary<GameObject, float> clayTops = new();
+
+        /// <summary>
+        /// Верх пластилинового пня в блоках: как верх коробки пня, по которой его выбирают (<see cref="Forest.StumpBounds"/>).
+        /// </summary>
+        private const float ClayStumpTop = 0.45f;
         private MaterialPropertyBlock properties;
         private Forest forest;
         private int shownVersion = -1;
@@ -273,8 +282,9 @@ namespace Emberhold.Gameplay.Trees
         }
 
         /// <summary>
-        /// Модель дерева: общая сетка формы вида, свои поворот, наклон и размер по клетке, оттенок кроны
-        /// с разбросом и оттенком травы локации (MaterialPropertyBlock).
+        /// Модель дерева: свои поворот, наклон и размер по клетке. Пластилиновая — копия FBX вида с LOD, ростом с вид,
+        /// общий материал без своего оттенка (деревья рисуются пачками). Гранёная — общая сетка формы вида,
+        /// оттенок кроны с разбросом и оттенком травы локации (MaterialPropertyBlock).
         /// </summary>
         private GameObject CreateVisual(TreeStand tree)
         {
@@ -291,8 +301,14 @@ namespace Emberhold.Gameplay.Trees
             root.transform.SetPositionAndRotation(space.TransformPoint(new Vector3(position.x, bottom, position.y)),
                 space.rotation * lean * Quaternion.Euler(0f, Range(random, 0f, 360f), 0f));
             root.transform.localScale = Vector3.one * Range(random, 1f - sizeSpread, 1f + sizeSpread * 0.5f);
+            var variant = random.Next(species.Variants);
+            if (species.ClayModel != null)
+            {
+                AddClay(root, species.ClayModel, species.Height);
+                return root;
+            }
 
-            root.AddComponent<MeshFilter>().sharedMesh = MeshFor(species, random.Next(species.Variants));
+            root.AddComponent<MeshFilter>().sharedMesh = MeshFor(species, variant);
             var renderer = root.AddComponent<MeshRenderer>();
             if (material != null)
                 renderer.sharedMaterial = material;
@@ -334,6 +350,11 @@ namespace Emberhold.Gameplay.Trees
             go.transform.SetPositionAndRotation(
                 space.TransformPoint(new Vector3(position.x, Forest.BaseHeight(worldView.World, stump), position.y)),
                 space.rotation * Quaternion.Euler(0f, CellSeed(stump.Cell) % 360, 0f));
+            if (stump.Species.ClayStump != null)
+            {
+                AddClay(go, stump.Species.ClayStump, ClayStumpTop);
+                return go;
+            }
             if (!stumpMeshes.TryGetValue(stump.Species, out var mesh))
                 stumpMeshes[stump.Species] = mesh = BuildStump(stump.Species);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -359,7 +380,7 @@ namespace Emberhold.Gameplay.Trees
             return mesh.ToMesh($"Stump {species.DisplayName}");
         }
 
-        /// <summary>Кусты: новые ставим, пропавшие убираем, у срезанных и отросших меняем сетку.</summary>
+        /// <summary>Кусты: новые ставим, пропавшие убираем, у срезанных и отросших меняем модель.</summary>
         private void ShowBushes()
         {
             var thicket = forest.Thicket;
@@ -374,7 +395,10 @@ namespace Emberhold.Gameplay.Trees
                 if (visual.Bare != bare)
                 {
                     visual.Bare = bare;
-                    visual.Filter.sharedMesh = BushMeshFor(bush.Species, visual.Variant, bare);
+                    if (visual.Filter != null)
+                        visual.Filter.sharedMesh = BushMeshFor(bush.Species, visual.Variant, bare);
+                    else
+                        visual.ShowClay();
                 }
             }
             bushesGone.Clear();
@@ -390,7 +414,10 @@ namespace Emberhold.Gameplay.Trees
             }
         }
 
-        /// <summary>Модель куста: общая сетка формы вида, свои поворот и размер по клетке, оттенок листвы с оттенком травы локации.</summary>
+        /// <summary>
+        /// Модель куста: свои поворот и размер по клетке. Пластилиновая — зелёная и обобранная копии FBX вида (видна одна),
+        /// ростом с вид; гранёная — общая сетка формы вида, оттенок листвы с оттенком травы локации.
+        /// </summary>
         private BushVisual CreateBush(Bush bush)
         {
             properties ??= new MaterialPropertyBlock();
@@ -405,6 +432,16 @@ namespace Emberhold.Gameplay.Trees
                 space.rotation * Quaternion.Euler(0f, Range(random, 0f, 360f), 0f));
             root.transform.localScale = Vector3.one * Range(random, 1f - sizeSpread, 1f + sizeSpread * 0.5f);
             var variant = random.Next(species.Variants);
+            if (species.ClayModel != null)
+            {
+                // Обобранный — в том же масштабе, что зелёный: ветки и листья одного размера.
+                var scale = species.Height / ClayTop(species.ClayModel);
+                var green = AddClay(root, species.ClayModel, species.Height);
+                var picked = species.ClayBareModel != null ? AddClay(root, species.ClayBareModel, ClayTop(species.ClayBareModel) * scale) : null;
+                var clay = new BushVisual(root, null, variant, !bush.IsGrown, green, picked);
+                clay.ShowClay();
+                return clay;
+            }
             var filter = root.AddComponent<MeshFilter>();
             filter.sharedMesh = BushMeshFor(species, variant, !bush.IsGrown);
             var renderer = root.AddComponent<MeshRenderer>();
@@ -415,7 +452,44 @@ namespace Emberhold.Gameplay.Trees
             properties.SetColor(BaseColorId, TreeMeshBuilder.CrownTint(species.LeafColor, grass, seed ^ 0x5bd1e995));
             renderer.SetPropertyBlock(properties);
             // Без коллайдера: куст выбирается лучом по коробке (Thicket.Raycast) и не мешает ходить и выбирать блок.
-            return new BushVisual(root, filter, variant, !bush.IsGrown);
+            return new BushVisual(root, filter, variant, !bush.IsGrown, null, null);
+        }
+
+        /// <summary>
+        /// Копия пластилиновой модели (FBX с LODGroup и своим материалом) под root, масштаб — чтобы верх был на высоте top блоков.
+        /// Без MaterialPropertyBlock: у всех копий один материал, и Unity рисует их пачками (SRP Batcher).
+        /// </summary>
+        private GameObject AddClay(GameObject root, GameObject model, float top)
+        {
+            var clay = Instantiate(model, root.transform, false);
+            clay.transform.localScale = Vector3.one * (top / ClayTop(model));
+            foreach (var renderer in clay.GetComponentsInChildren<Renderer>())
+                renderer.shadowCastingMode = ShadowCastingMode.On;
+            return clay;
+        }
+
+        /// <summary>Верх модели над её основанием (по сеткам всех LOD), в единицах модели.</summary>
+        private float ClayTop(GameObject model)
+        {
+            if (clayTops.TryGetValue(model, out var top))
+                return top;
+            top = 0f;
+            var toRoot = model.transform.worldToLocalMatrix;
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh == null)
+                    continue;
+                var bounds = filter.sharedMesh.bounds;
+                var matrix = toRoot * filter.transform.localToWorldMatrix;
+                for (var i = 0; i < 8; i++)
+                {
+                    var corner = bounds.center + Vector3.Scale(bounds.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    top = Mathf.Max(top, matrix.MultiplyPoint3x4(corner).y);
+                }
+            }
+            top = Mathf.Max(0.01f, top);
+            clayTops[model] = top;
+            return top;
         }
 
         private Mesh BushMeshFor(BushSpecies species, int variant, bool bare)
@@ -427,18 +501,34 @@ namespace Emberhold.Gameplay.Trees
 
         private sealed class BushVisual
         {
-            public BushVisual(GameObject root, MeshFilter filter, int variant, bool bare)
+            public BushVisual(GameObject root, MeshFilter filter, int variant, bool bare, GameObject green, GameObject picked)
             {
                 Root = root;
                 Filter = filter;
                 Variant = variant;
                 Bare = bare;
+                Green = green;
+                Picked = picked;
             }
 
             public GameObject Root { get; }
+            /// <summary>Сетка гранёного куста; null у пластилинового.</summary>
             public MeshFilter Filter { get; }
+            /// <summary>Пластилиновые модели: зелёная и обобранная (может не быть — тогда голый куст остаётся зелёным).</summary>
+            public GameObject Green { get; }
+            public GameObject Picked { get; }
             public int Variant { get; }
             public bool Bare { get; set; }
+
+            /// <summary>У пластилинового куста видна одна модель: обобранная у голого, зелёная у отросшего.</summary>
+            public void ShowClay()
+            {
+                if (Green == null)
+                    return;
+                Green.SetActive(!Bare || Picked == null);
+                if (Picked != null)
+                    Picked.SetActive(Bare);
+            }
         }
 
         private static Color Untinted(Color color) => new(color.r, color.g, color.b, 0f);

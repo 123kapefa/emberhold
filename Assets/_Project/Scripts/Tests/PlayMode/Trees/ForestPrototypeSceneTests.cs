@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using Emberhold.CameraRig;
 using Emberhold.Core;
 using Emberhold.Gameplay.Building;
@@ -33,16 +34,17 @@ namespace Emberhold.Tests.PlayMode.Trees
             Assert.That(forest, Is.Not.Null);
             Assert.That(forest.Trees.Count, Is.GreaterThan(50), "Лес посажен");
 
-            // Каждое дерево — гранёная модель вида на шейдере деревьев.
+            // Каждое дерево и куст (#88) — свой объект под видом леса: пластилиновая модель вида с LOD
+            // или, если её у вида нет, гранёная на шейдере деревьев.
             yield return null;
-            // Кусты (#88) — тоже дети вида леса: считаем деревья и кусты отдельно.
-            var all = Object.FindAnyObjectByType<ForestView>().GetComponentsInChildren<MeshRenderer>();
-            var renderers = System.Array.FindAll(all, r => r.name.StartsWith("Tree "));
-            Assert.That(renderers.Length, Is.EqualTo(forest.Trees.Count), "У каждого дерева своя модель");
-            Assert.That(System.Array.FindAll(all, r => r.name.StartsWith("Bush ")).Length, Is.EqualTo(forest.Thicket.Bushes.Count),
-                "У каждого куста своя модель");
-            Assert.That(renderers[0].sharedMaterial.shader.name, Is.EqualTo("Emberhold/World/Tree"));
-            Assert.That(renderers[0].GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(0));
+            var children = Object.FindAnyObjectByType<ForestView>().transform.Cast<Transform>().ToList();
+            var trees = children.Where(t => t.name.StartsWith("Tree ")).ToList();
+            Assert.That(trees.Count, Is.EqualTo(forest.Trees.Count), "У каждого дерева своя модель");
+            Assert.That(children.Count(t => t.name.StartsWith("Bush ")), Is.EqualTo(forest.Thicket.Bushes.Count), "У каждого куста своя модель");
+            var first = trees[0].GetComponentInChildren<MeshRenderer>();
+            Assert.That(first.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(0));
+            Assert.That(first.sharedMaterial.shader.name,
+                Is.EqualTo(forest.Trees[0].Species.ClayModel != null ? "Universal Render Pipeline/Lit" : "Emberhold/World/Tree"));
 
             var fire = view.transform.InverseTransformPoint(campfire.transform.position);
             var nearYield = 0;

@@ -12,9 +12,8 @@ namespace Emberhold.World.Sandbox
     /// сначала нынешней гранёной моделью (<see cref="TreeMeshBuilder"/>), потом игровой пластилиновой (FBX с LOD0–LOD2),
     /// и в каждом прогоне меряет медиану, 95-й процентиль и самый долгий кадр, пока камера медленно облетает лес.
     /// На время замера снимается предел кадров игры (FrameRateCap, 60), иначе быстрые прогоны упираются в потолок.
-    /// Ввод не нужен: прогоны идут сами, итог — таблица на экране и в консоли. После замера — осмотр: слева ряд гранёных
-    /// сосен, справа пластилиновых, камера медленно отъезжает от 0 до 200 блоков и обратно, на экране — какой LOD
-    /// сейчас у ближней пластилиновой. Сцену собирает меню Emberhold → Sandbox → Clay Tree Benchmark.
+    /// Ввод не нужен: прогоны идут сами, итог — таблица на экране и в консоли. Сцену собирает меню
+    /// Emberhold → Sandbox → Clay Tree Benchmark.
     /// </summary>
     public sealed class ClayTreeBenchmark : MonoBehaviour
     {
@@ -38,7 +37,6 @@ namespace Emberhold.World.Sandbox
         private readonly List<GameObject> spawned = new();
         private readonly List<string> results = new();
         private string status = "";
-        private string lodInfo = "";
         private float smoothedMs;
         private Mesh facetedMesh;
         private int savedTargetFrameRate;
@@ -90,68 +88,8 @@ namespace Emberhold.World.Sandbox
             var sb = new StringBuilder("[ClayTreeBenchmark] Итог:\n");
             foreach (var r in results) sb.AppendLine(r);
             Debug.Log(sb.ToString());
-            yield return Showcase();
-        }
-
-        /// <summary>Осмотр LOD: два ряда сосен (гранёные слева, пластилиновые справа), камера отъезжает и возвращается.</summary>
-        private IEnumerator Showcase()
-        {
             Clear();
-            Application.targetFrameRate = savedTargetFrameRate;
-            LODGroup nearest = null;
-            for (var z = 0f; z <= 200f; z += 8f)
-            {
-                SpawnOne(new Vector3(-3.5f, 0f, z), false);
-                var clay = SpawnOne(new Vector3(3.5f, 0f, z), true);
-                if (nearest == null) nearest = clay.GetComponentInChildren<LODGroup>();
-            }
-            var t = 0f;
-            while (true)
-            {
-                t += Time.deltaTime;
-                var d = Mathf.PingPong(t * 6f, 190f);                        // 0 → 190 блоков и обратно, ~1 минута туда-обратно
-                if (benchCamera != null)
-                {
-                    var pos = new Vector3(0f, 4f, -9f - d);
-                    benchCamera.transform.SetPositionAndRotation(pos, Quaternion.Euler(12f, 0f, 0f));
-                }
-                status = $"осмотр LOD · камера в {d + 9f:0} блоках от первых деревьев · слева гранёные, справа пластилиновые";
-                lodInfo = nearest != null ? "у ближней пластилиновой сейчас " + CurrentLod(nearest) : "";
-                yield return null;
-            }
-        }
-
-        /// <summary>Какой уровень LOD Unity показывает у группы сейчас (по доле высоты экрана, как сам Unity).</summary>
-        private string CurrentLod(LODGroup group)
-        {
-            if (benchCamera == null) return "?";
-            var lods = group.GetLODs();
-            var size = group.size * Mathf.Max(group.transform.lossyScale.x, group.transform.lossyScale.y, group.transform.lossyScale.z);
-            var center = group.transform.TransformPoint(group.localReferencePoint);
-            var dist = Vector3.Distance(benchCamera.transform.position, center);
-            var relative = size / (2f * dist * Mathf.Tan(benchCamera.fieldOfView * 0.5f * Mathf.Deg2Rad)) * QualitySettings.lodBias;
-            for (var i = 0; i < lods.Length; i++)
-                if (relative >= lods[i].screenRelativeTransitionHeight) return $"LOD{i} ({LodTriangles(lods[i])} треугольников)";
-            return "не рисуется (слишком далеко)";
-        }
-
-        private readonly Dictionary<Mesh, int> triangleCounts = new();
-
-        private int LodTriangles(LOD lod)
-        {
-            if (lod.renderers == null || lod.renderers.Length == 0 || lod.renderers[0] == null) return 0;
-            var filter = lod.renderers[0].GetComponent<MeshFilter>();
-            if (filter == null || filter.sharedMesh == null) return 0;
-            if (!triangleCounts.TryGetValue(filter.sharedMesh, out var n))
-                triangleCounts[filter.sharedMesh] = n = (int)(filter.sharedMesh.GetIndexCount(0) / 3);
-            return n;
-        }
-
-        private GameObject SpawnOne(Vector3 position, bool clay)
-        {
-            var before = spawned.Count;
-            Spawn(1, clay, position);
-            return spawned[before];
+            Application.targetFrameRate = savedTargetFrameRate; QualitySettings.vSyncCount = savedVSync;
         }
 
         /// <summary>Камера по кругу над лесом под углом, как в игре; frames — куда складывать время кадров (мс).</summary>
@@ -235,7 +173,6 @@ namespace Emberhold.World.Sandbox
             var sb = new StringBuilder();
             sb.AppendLine($"Кадр сейчас: {smoothedMs:0.0} мс ({1000f / Mathf.Max(0.01f, smoothedMs):0} FPS)");
             sb.AppendLine(status);
-            if (lodInfo.Length > 0) sb.AppendLine(lodInfo);
             foreach (var r in results) sb.AppendLine(r);
             GUI.Box(new Rect(10f, 10f, 760f, 30f + 20f * (3 + results.Count)), GUIContent.none);
             GUI.Label(new Rect(20f, 16f, 740f, 20f * (4 + results.Count)), sb.ToString());

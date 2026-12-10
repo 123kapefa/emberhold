@@ -58,6 +58,13 @@ namespace Emberhold.World.Trees
         [Range(1, 8)]
         [SerializeField] private int variants = 3;
 
+        [Header("Пластилиновая модель")]
+        [Tooltip("Игровая пластилиновая модель (FBX с LOD0–LOD2 из Tools/clay/game_export.py). Пусто — гранёная модель.\n" +
+                 "Ставится сама при импорте Clay<имя ассета>.fbx (ClayModelPostprocessor).")]
+        [SerializeField] private GameObject clayModel;
+        [Tooltip("Пластилиновый пень (Clay<имя ассета>Stump.fbx). Пусто — гранёный пень.")]
+        [SerializeField] private GameObject clayStump;
+
         public string DisplayName => displayName;
         public float Durability => durability;
         public string ItemId => string.IsNullOrEmpty(itemId) ? "wood" : itemId;
@@ -71,6 +78,8 @@ namespace Emberhold.World.Trees
         public TreeShape Shape => shape;
         public Color StripeColor => stripeColor;
         public int Variants => Mathf.Max(1, variants);
+        public GameObject ClayModel => clayModel;
+        public GameObject ClayStump => clayStump;
 
         /// <summary>Вид для тестов без ассета.</summary>
         public static TreeSpecies Create(string name, float durability, int woodYield, float height = 3f, float crownWidth = 1f,
