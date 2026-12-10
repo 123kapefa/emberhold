@@ -22,3 +22,5 @@ MonoBehaviour:
   leafColor: {r: 0.36, g: 0.55, b: 0.24, a: 1}
   twigColor: {r: 0.42, g: 0.31, b: 0.2, a: 1}
   variants: 3
+  clayModel: {fileID: -927199367670048503, guid: 4a2dd3294b9a4d0bb2d865a9989d7ae8, type: 3}
+  clayBareModel: {fileID: -927199367670048503, guid: 5e4721bf257c4f2895a856d11405824b, type: 3}

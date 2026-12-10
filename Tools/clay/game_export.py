@@ -146,11 +146,15 @@ def main():
     gm = game_material(NAME, albedo, normal)
     lod0.data.materials.clear(); lod0.data.materials.append(gm)
     lods = [lod0] + [decimate_to(lod0, f'{NAME}_LOD{i}', t) for i, t in enumerate(TARGETS[1:], 1)]
-    # FBX: только LOD; Unity соберёт LODGroup по суффиксам _LOD0.._LOD2
+    # FBX: только LOD; Unity соберёт LODGroup по суффиксам _LOD0.._LOD2. Материал в FBX — без текстур: ссылки на них
+    # встроенный импортёр Unity разрешает раньше нашего (ClayModelPostprocessor) и подставляет заглушку-куб.
+    gm.name = NAME + '_preview'; plain = bpy.data.materials.new(NAME)
+    for o in lods: o.data.materials.clear(); o.data.materials.append(plain)
     for o in bpy.context.view_layer.objects: o.select_set(o in lods)
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, NAME + '.fbx'), use_selection=True, apply_unit_scale=True,
                              axis_forward='-Z', axis_up='Y', mesh_smooth_type='FACE', use_mesh_modifiers=True,
                              path_mode='STRIP', bake_space_transform=True)
+    for o in lods: o.data.materials.clear(); o.data.materials.append(gm)
     rep = [f'{NAME} из {SLUG}', f'исходник (рендер): {high_tris} треугольников']
     for o in lods: rep.append(f'{o.name}: {tri_count(o)} треугольников')
     rep.append(f'текстуры: {TEX}×{TEX} albedo + normal')

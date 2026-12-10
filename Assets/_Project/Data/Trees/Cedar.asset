@@ -25,3 +25,5 @@ MonoBehaviour:
   shape: 2
   stripeColor: {r: 0.231, g: 0.227, b: 0.212, a: 0}
   variants: 3
+  clayModel: {fileID: -927199367670048503, guid: 86b59a7b5a5441c79ed292b06f4ec0d5, type: 3}
+  clayStump: {fileID: -927199367670048503, guid: b101631a4db24ec5b99f92729303c4ee, type: 3}
