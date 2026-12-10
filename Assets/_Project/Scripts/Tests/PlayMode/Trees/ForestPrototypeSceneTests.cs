@@ -43,8 +43,13 @@ namespace Emberhold.Tests.PlayMode.Trees
             Assert.That(children.Count(t => t.name.StartsWith("Bush ")), Is.EqualTo(forest.Thicket.Bushes.Count), "У каждого куста своя модель");
             var first = trees[0].GetComponentInChildren<MeshRenderer>();
             Assert.That(first.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(0));
-            Assert.That(first.sharedMaterial.shader.name,
-                Is.EqualTo(forest.Trees[0].Species.ClayModel != null ? "Universal Render Pipeline/Lit" : "Emberhold/World/Tree"));
+            var clay = forest.Trees[0].Species.ClayModel != null;
+            Assert.That(first.sharedMaterial.shader.name, Is.EqualTo(clay ? "Universal Render Pipeline/Lit" : "Emberhold/World/Tree"));
+            if (clay)
+            {
+                Assert.That(first.sharedMaterial.GetTexture("_BaseMap"), Is.Not.Null, "У пластилиновой модели запечённый цвет");
+                Assert.That(first.sharedMaterial.GetTexture("_BumpMap"), Is.Not.Null, "и карта нормалей");
+            }
 
             var fire = view.transform.InverseTransformPoint(campfire.transform.position);
             var nearYield = 0;

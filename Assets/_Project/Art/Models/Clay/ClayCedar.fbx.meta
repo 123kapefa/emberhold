@@ -3,7 +3,12 @@ guid: 86b59a7b5a5441c79ed292b06f4ec0d5
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ClayCedar
+    second: {fileID: 2100000, guid: 12c94ddcc8844d3e906866ba48069dd5, type: 2}
   materials:
     materialImportMode: 2
     materialName: 3

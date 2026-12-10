@@ -3,7 +3,12 @@ guid: 177fe354766c4ce88e3b936b04f8b025
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ClayPineStump
+    second: {fileID: 2100000, guid: 8c2c36f7bbd44c45bd5eb8780090a662, type: 2}
   materials:
     materialImportMode: 2
     materialName: 3

@@ -3,7 +3,6 @@ using System.IO;
 using Emberhold.World.Bushes;
 using Emberhold.World.Trees;
 using UnityEditor;
-using UnityEditor.AssetImporters;
 using UnityEngine;
 
 namespace Emberhold.Editor.World
@@ -12,7 +11,9 @@ namespace Emberhold.Editor.World
     /// Импорт пластилиновых моделей из Art/Models/Clay (их выгружает Tools/clay/game_export.py, см. Docs/tech/clay-models.md):
     /// <list type="bullet">
     /// <item><c>&lt;имя&gt;_normal.png</c> — карта нормалей;</item>
-    /// <item>материал из FBX — URP Lit с <c>&lt;имя&gt;_albedo.png</c> и <c>&lt;имя&gt;_normal.png</c> (один на все копии модели);</item>
+    /// <item>материал — отдельный ассет Art/Materials/World/Clay/&lt;имя&gt;.mat (URP Lit с <c>&lt;имя&gt;_albedo.png</c> и
+    /// <c>&lt;имя&gt;_normal.png</c>, один на все копии модели); у новой модели он создаётся и подставляется вместо
+    /// материала из FBX (remap в .meta модели);</item>
     /// <item>LODGroup, которую Unity собирает по суффиксам _LOD0.._LOD2, — свои пороги смены уровней;</item>
     /// <item>модель сама ставится в вид, если поле пустое: <c>Clay&lt;ассет&gt;</c> и <c>Clay&lt;ассет&gt;Stump</c> — дереву
     /// из Data/Trees, <c>Clay&lt;ассет&gt;</c> и <c>Clay&lt;ассет&gt;Picked</c> — кусту из Data/Bushes.</item>
@@ -21,13 +22,11 @@ namespace Emberhold.Editor.World
     public sealed class ClayModelPostprocessor : AssetPostprocessor
     {
         public const string ModelDir = "Assets/_Project/Art/Models/Clay/";
+        public const string MaterialDir = "Assets/_Project/Art/Materials/World/Clay/";
 
         // Доля высоты экрана, ниже которой модель переходит на следующий LOD; последний порог — модель не рисуется.
         private static readonly float[] ThreeLevels = { 0.25f, 0.08f, 0.008f };
         private static readonly float[] TwoLevels = { 0.08f, 0.004f };
-
-        // После конвертера материалов URP: шейдер и текстуры ставим мы.
-        public override int GetPostprocessOrder() => 100;
 
         private static bool IsClay(string path) => path.StartsWith(ModelDir, StringComparison.Ordinal);
 
@@ -49,25 +48,6 @@ namespace Emberhold.Editor.World
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
         }
 
-        private void OnPreprocessMaterialDescription(MaterialDescription description, Material material, AnimationClip[] clips)
-        {
-            if (!IsClay(assetPath))
-                return;
-            var name = Path.GetFileNameWithoutExtension(assetPath);
-            var albedoPath = ModelDir + name + "_albedo.png";
-            var normalPath = ModelDir + name + "_normal.png";
-            context.DependsOnArtifact(albedoPath);
-            context.DependsOnArtifact(normalPath);
-            material.shader = Shader.Find("Universal Render Pipeline/Lit");
-            material.SetColor("_BaseColor", Color.white);
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath));
-            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
-            material.SetTexture("_BumpMap", normal);
-            if (normal != null)
-                material.EnableKeyword("_NORMALMAP");
-            material.SetFloat("_Smoothness", 0.3f);
-        }
-
         private void OnPostprocessModel(GameObject root)
         {
             if (!IsClay(assetPath) || !root.TryGetComponent<LODGroup>(out var group))
@@ -83,9 +63,43 @@ namespace Emberhold.Editor.World
         {
             foreach (var path in imported)
             {
-                if (IsClay(path) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+                if (!IsClay(path) || !path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (EnsureMaterial(path))
                     AssignToSpecies(path);
             }
+        }
+
+        /// <summary>
+        /// Материал модели — отдельный ассет с текстурами. Текстуры нельзя надёжно подгрузить во время импорта самой модели
+        /// (Unity отдаёт пустую ссылку или заглушку), поэтому материал создаётся после импорта и подставляется remap'ом.
+        /// false — модель переимпортируется с новым материалом, дальше займётся следующий вызов.
+        /// </summary>
+        private static bool EnsureMaterial(string path)
+        {
+            var name = Path.GetFileNameWithoutExtension(path);
+            if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
+                return true;
+            var source = new AssetImporter.SourceAssetIdentifier(typeof(Material), name);
+            if (importer.GetExternalObjectMap().ContainsKey(source))
+                return true;
+            var materialPath = MaterialDir + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                Directory.CreateDirectory(MaterialDir);
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ModelDir + name + "_albedo.png"));
+                var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(ModelDir + name + "_normal.png");
+                material.SetTexture("_BumpMap", normal);
+                if (normal != null)
+                    material.EnableKeyword("_NORMALMAP");
+                material.SetFloat("_Smoothness", 0.3f);
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            importer.AddRemap(source, material);
+            importer.SaveAndReimport();
+            return false;
         }
 
         /// <summary>Ставит модель в пустое поле вида по имени файла (см. описание класса).</summary>

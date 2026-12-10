@@ -43,7 +43,10 @@ blender -b -P Tools/clay/game_export.py -- Assets/_Project/Art/Models/Clay 01_tr
 `Scripts/Editor/World/ClayModelPostprocessor.cs` при импорте `Art/Models/Clay`:
 
 - `_normal.png` — карта нормалей;
-- материал из FBX — URP Lit с `_albedo.png` и `_normal.png`, один на все копии модели;
+- материал — отдельный ассет `Art/Materials/World/Clay/<имя>.mat` (URP Lit с `_albedo.png` и `_normal.png`, один на
+  все копии модели), подставлен вместо материала из FBX remap'ом в `.meta` модели; у новой модели импортёр создаёт и
+  подставляет его сам. Ставить текстуры в материал прямо во время импорта модели нельзя: Unity в этот момент отдаёт
+  пустые ссылки, и модели выходят белыми;
 - пороги LOD: 25 % / 8 % / 0,8 % высоты экрана (у двухуровневых — 8 % / 0,4 %), ниже последнего модель не рисуется;
 - модель сама ставится в пустое поле вида по имени файла: `Clay<ассет>` и `Clay<ассет>Stump` — в `TreeSpecies`
   (`Data/Trees/Pine.asset` → `ClayPine.fbx`, `ClayPineStump.fbx`), `Clay<ассет>` и `Clay<ассет>Picked` — в `BushSpecies`.

@@ -3,7 +3,12 @@ guid: 4a2dd3294b9a4d0bb2d865a9989d7ae8
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ClayBush
+    second: {fileID: 2100000, guid: f4ac0c5c74ac4dcfb9501fb1f1bfdc1a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 3

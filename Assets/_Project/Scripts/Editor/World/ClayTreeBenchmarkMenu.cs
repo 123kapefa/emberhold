@@ -13,7 +13,7 @@ namespace Emberhold.Editor.World
     public static class ClayTreeBenchmarkMenu
     {
         private const string ModelDir = "Assets/_Project/Art/Models/Clay";
-        private const string MaterialPath = "Assets/_Project/Art/Materials/World/ClayPine.mat";
+        private const string MaterialPath = "Assets/_Project/Art/Materials/World/Clay/ClayPine.mat";
         private const string ScenePath = "Assets/_Project/Scenes/Sandbox/ClayTreeBenchmark.unity";
 
         [MenuItem("Emberhold/Sandbox/Clay Tree Benchmark")]
