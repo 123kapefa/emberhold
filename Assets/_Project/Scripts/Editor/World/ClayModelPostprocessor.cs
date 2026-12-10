@@ -32,8 +32,13 @@ namespace Emberhold.Editor.World
 
         private void OnPreprocessTexture()
         {
-            if (IsClay(assetPath) && assetPath.EndsWith("_normal.png", StringComparison.Ordinal))
-                ((TextureImporter)assetImporter).textureType = TextureImporterType.NormalMap;
+            if (!IsClay(assetPath))
+                return;
+            var importer = (TextureImporter)assetImporter;
+            // Без полного .meta Unity 6 берёт форму «куб» — модель выходит белой.
+            importer.textureShape = TextureImporterShape.Texture2D;
+            if (assetPath.EndsWith("_normal.png", StringComparison.Ordinal))
+                importer.textureType = TextureImporterType.NormalMap;
         }
 
         private void OnPreprocessModel()

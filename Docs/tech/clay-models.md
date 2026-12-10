@@ -45,8 +45,13 @@ blender -b -P Tools/clay/game_export.py -- Assets/_Project/Art/Models/Clay 01_tr
 - `_normal.png` — карта нормалей;
 - материал — отдельный ассет `Art/Materials/World/Clay/<имя>.mat` (URP Lit с `_albedo.png` и `_normal.png`, один на
   все копии модели), подставлен вместо материала из FBX remap'ом в `.meta` модели; у новой модели импортёр создаёт и
-  подставляет его сам. Ставить текстуры в материал прямо во время импорта модели нельзя: Unity в этот момент отдаёт
-  пустые ссылки, и модели выходят белыми;
+  подставляет его сам;
+- текстуры — всегда плоские (2D), даже если `.meta` неполный.
+
+Ловушка: `.meta` текстуры, написанный руками в две строки (`fileFormatVersion` и `guid`), Unity 6 импортирует как
+кубическую текстуру (Cubemap 512) — материал её не принимает, модели в игре белые, а в консоли «Error assigning CUBE
+texture…». `.meta` новых текстур — полный, по образцу `Art/Textures/Ground/GroundBedrock.png.meta` (для `_normal` —
+`textureType: 1`, `sRGBTexture: 0`), либо пусть его создаст Unity. Тест `ClayModelImportTests` это проверяет.
 - пороги LOD: 25 % / 8 % / 0,8 % высоты экрана (у двухуровневых — 8 % / 0,4 %), ниже последнего модель не рисуется;
 - модель сама ставится в пустое поле вида по имени файла: `Clay<ассет>` и `Clay<ассет>Stump` — в `TreeSpecies`
   (`Data/Trees/Pine.asset` → `ClayPine.fbx`, `ClayPineStump.fbx`), `Clay<ассет>` и `Clay<ассет>Picked` — в `BushSpecies`.
