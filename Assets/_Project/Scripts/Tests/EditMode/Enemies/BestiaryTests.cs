@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 
 namespace Emberhold.Tests.EditMode.Enemies
 {
-    /// <summary>Шесть базовых врагов: модели всех уровней строятся, рост по таблице, риги проходят все позы без поломок.</summary>
+    /// <summary>Враги тумана: модели всех уровней строятся, рост по таблице, риги проходят все позы без поломок.</summary>
     public sealed class BestiaryTests
     {
         private static readonly CreatureKind[] Kinds = (CreatureKind[])Enum.GetValues(typeof(CreatureKind));
@@ -49,9 +49,7 @@ namespace Emberhold.Tests.EditMode.Enemies
             {
                 Assert.That(CreatureModels.Build(kind, 0).Elements.Any(e => e.LevelAdd), Is.False, $"{kind}: у обычного нет облика уровня");
                 var seasoned = CreatureModels.Build(kind, 1);
-                // У мотыльков нет деталей крупнее порога трещин (как и в прототипе): их облик — изморозь и свет.
-                if (kind != CreatureKind.Moths)
-                    Assert.That(seasoned.Elements.Any(e => e.Kind == ElementKind.Crack), Is.True, $"{kind}: у матёрого трещины");
+                Assert.That(seasoned.Elements.Any(e => e.Kind == ElementKind.Crack), Is.True, $"{kind}: у матёрого трещины");
                 Assert.That(seasoned.Elements.Any(e => e.Kind == ElementKind.Ground), Is.True, $"{kind}: у матёрого изморозь");
                 Assert.That(seasoned.LightAt, Is.Not.Null, $"{kind}: у матёрого холодный свет");
                 var ancient = CreatureModels.Build(kind, 2);
@@ -63,7 +61,7 @@ namespace Emberhold.Tests.EditMode.Enemies
         [Test]
         public void SizeFactor_StretchesToTableHeight()
         {
-            foreach (var kind in Kinds.Where(k => k != CreatureKind.Moths))
+            foreach (var kind in Kinds)
             {
                 var height = CreatureModels.Build(kind, 0).ModelBounds().max.y * CreatureModels.SizeFactor(kind);
                 Assert.That(height, Is.EqualTo(CreatureModels.TargetHeight(kind)).Within(0.01f), kind.ToString());
@@ -105,10 +103,10 @@ namespace Emberhold.Tests.EditMode.Enemies
         }
 
         [Test]
-        public void Crawler_And_Stilt_FeetStayOnGroundWhenStanding()
+        public void Crawler_FeetStayOnGroundWhenStanding()
         {
             var templates = new CreatureMaterials { Opaque = opaque, Transparent = transparent };
-            foreach (var kind in new[] { CreatureKind.Crawler, CreatureKind.Stilt })
+            foreach (var kind in new[] { CreatureKind.Crawler })
             {
                 var rig = CreatureRig.Create(kind, 0, templates);
                 try

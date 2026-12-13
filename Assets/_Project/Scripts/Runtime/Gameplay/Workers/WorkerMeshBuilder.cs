@@ -1,3 +1,4 @@
+// ЗАГЛУШКА: временная графика, собранная кодом. Под замену настоящими моделями — список в Docs/tech/placeholders.md.
 using System;
 using Emberhold.World.Meshing;
 using UnityEngine;

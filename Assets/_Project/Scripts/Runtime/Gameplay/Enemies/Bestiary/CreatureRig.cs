@@ -81,11 +81,7 @@ namespace Emberhold.Gameplay.Enemies.Bestiary
         public static CreatureRig Create(CreatureKind kind, int level, CreatureMaterials templates) => kind switch
         {
             CreatureKind.Crawler => new CrawlerRig(level, templates),
-            CreatureKind.Brute => new BruteRig(level, templates),
-            CreatureKind.Shade => new ShadeRig(level, templates),
-            CreatureKind.Moths => new MothsRig(level, templates),
-            CreatureKind.Mistmother => new MistmotherRig(level, templates),
-            _ => new StiltRig(level, templates),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 
         /// <summary>Кадр: speed — скорость бега в единицах модели в секунду (0 — стоит).</summary>

@@ -1,3 +1,4 @@
+// ЗАГЛУШКА: временная графика, собранная кодом. Под замену настоящими моделями — список в Docs/tech/placeholders.md.
 using UnityEngine;
 using static Emberhold.Gameplay.Enemies.Bestiary.CreaturePalette;
 
