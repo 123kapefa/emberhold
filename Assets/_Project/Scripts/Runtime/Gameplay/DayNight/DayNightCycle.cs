@@ -164,20 +164,23 @@ namespace Emberhold.Gameplay.DayNight
             RenderSettings.reflectionIntensity = Mathf.Lerp(settings.ReflectionDay, settings.ReflectionNight, t);
         }
 
-        private void OnGUI()
+        /// <summary>Строка суток для HUD: номер, фаза, сколько осталось, клавиша следующей фазы.</summary>
+        public string HudLine
         {
-            if (cycle == null)
-                return;
-            var name = Phase switch
+            get
             {
-                DayPhase.Day => "день",
-                DayPhase.Dusk => "сумерки",
-                DayPhase.Night => "ночь",
-                _ => "рассвет",
-            };
-            var left = cycle.Duration(Phase) * (1f - PhaseProgress) / Mathf.Max(settings.TimeScale, 0.0001f);
-            var text = $"Сутки {DayNumber}, {name}, ещё {(int)left / 60}:{(int)left % 60:00}   ({Keys.Key("DayNight/NextPhase")} — следующая фаза)";
-            HudText.Right(HudText.DayRow, text);
+                if (cycle == null)
+                    return null;
+                var name = Phase switch
+                {
+                    DayPhase.Day => "день",
+                    DayPhase.Dusk => "сумерки",
+                    DayPhase.Night => "ночь",
+                    _ => "рассвет",
+                };
+                var left = cycle.Duration(Phase) * (1f - PhaseProgress) / Mathf.Max(settings.TimeScale, 0.0001f);
+                return $"Сутки {DayNumber}, {name}, ещё {(int)left / 60}:{(int)left % 60:00}   ({Keys.Key("DayNight/NextPhase")} — следующая фаза)";
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ using Emberhold.Gameplay.Fog;
 using Emberhold.Gameplay.Lighting;
 using Emberhold.World;
 using UnityEngine;
+using Keys = Emberhold.Gameplay.Settings.KeyBindings;
 
 namespace Emberhold.Gameplay.Enemies
 {
@@ -18,12 +19,6 @@ namespace Emberhold.Gameplay.Enemies
     {
         private const int SpawnAttempts = 12;
         // Кнопки для проверки в правом верхнем углу экрана (координаты GUI: от левого верхнего угла).
-        private const float ButtonsRight = 410f;
-        private static float ButtonsTop => HudText.RowTop(HudText.ButtonRow) + 4f;
-        private const float ButtonWidth = 150f;
-        private const float ButtonHeight = 22f;
-        private const float ButtonGap = 10f;
-
         [SerializeField] private CrawlerSettings settings;
         [SerializeField] private Crawler prefab;
         [Tooltip("Мир блоков. Если пусто — первый VoxelWorldView в сцене.")]
@@ -32,9 +27,6 @@ namespace Emberhold.Gameplay.Enemies
         [SerializeField] private BuildZone zone;
         [Tooltip("Смена дня и ночи. Если пусто — первая в сцене.")]
         [SerializeField] private DayNightCycle dayNight;
-
-        // Спаунер, чьи кнопки сейчас на экране: щелчок по ним не должен копать блок за ними.
-        private static CrawlerSpawner shown;
 
         private readonly List<Crawler> crawlers = new();
         private CrawlerPaths paths;
@@ -79,13 +71,10 @@ namespace Emberhold.Gameplay.Enemies
                 Debug.LogWarning("[Crawlers] В сцене нет DayNightCycle: ползуны сами не появятся.", this);
             }
             StartNight();
-            shown = this;
         }
 
         private void OnDisable()
         {
-            if (shown == this)
-                shown = null;
             if (dayNight != null)
             {
                 dayNight.TimePassed -= OnTimePassed;
@@ -174,46 +163,32 @@ namespace Emberhold.Gameplay.Enemies
                 Killed?.Invoke(crawler);
         }
 
-        /// <summary>Указатель (экранные координаты ввода, от левого нижнего угла) над кнопками спаунера.</summary>
-        public static bool IsOverButtons(Vector2 pointer)
-        {
-            if (shown == null)
-                return false;
-            var gui = new Vector2(pointer.x, Screen.height - pointer.y);
-            return ButtonRect(0).Contains(gui) || ButtonRect(1).Contains(gui);
-        }
 
-        private static Rect ButtonRect(int index) =>
-            new(Screen.width - ButtonsRight + index * (ButtonWidth + ButtonGap), ButtonsTop, ButtonWidth, ButtonHeight);
 
-        private LightSource RandomLitSource()
-        {
-            LightSource chosen = null;
-            var lit = 0;
-            foreach (var source in zone.Sources)
-            {
-                // Равновероятный выбор за один проход.
-                if (source.IsLit && UnityEngine.Random.Range(0, ++lit) == 0)
-                    chosen = source;
-            }
-            return chosen;
-        }
+        /// <summary>Есть ли в сцене туман, который можно выключить кнопкой отладки.</summary>
+        public bool HasFog => fog != null;
 
-        private void OnGUI()
+        public bool FogEnabled => fog != null && fog.enabled;
+
+        /// <summary>Кнопка отладки: туман выключается целиком (компонент LightFog).</summary>
+        public void ToggleFog()
         {
-            // Кнопки для проверки: туман выключается целиком (компонент LightFog), ползун выходит сразу.
-            if (fog != null && GUI.Button(ButtonRect(0), fog.enabled ? "Туман: выключить" : "Туман: включить"))
+            if (fog != null)
                 fog.enabled = !fog.enabled;
-            if (GUI.Button(ButtonRect(1), "Выпустить ползуна"))
-                TrySpawn();
+        }
 
-            if (crawlers.Count == 0)
-                return;
-            var atFire = 0;
-            foreach (var crawler in crawlers)
-                atFire += crawler.AtFire ? 1 : 0;
-            var text = $"Ползуны: {crawlers.Count}, гасят огонь: {atFire}   (ЛКМ по ползуну — ударить)";
-            HudText.Right(HudText.CrawlerRow, text);
+        /// <summary>Строка ползунов для HUD; null — ползунов нет.</summary>
+        public string HudLine
+        {
+            get
+            {
+                if (crawlers.Count == 0)
+                    return null;
+                var atFire = 0;
+                foreach (var crawler in crawlers)
+                    atFire += crawler.AtFire ? 1 : 0;
+                return $"Ползуны: {crawlers.Count}, гасят огонь: {atFire}   ({Keys.Key("Enemies/Strike")} по ползуну — ударить)";
+            }
         }
     }
 }

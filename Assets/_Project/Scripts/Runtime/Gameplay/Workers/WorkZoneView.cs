@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Emberhold.Gameplay.Building;
 using UnityEngine;
-using Keys = Emberhold.Gameplay.Settings.KeyBindings;
 using UnityEngine.Rendering;
 
 namespace Emberhold.Gameplay.Workers
@@ -22,8 +21,6 @@ namespace Emberhold.Gameplay.Workers
 
         private const int Segments = 64;
         private const float Lift = 0.08f;
-        private const float PanelWidth = 360f;
-        private const float PanelBottom = 16f;
 
         // Линии: 0 — края работающих зон, 1 — выбранная зона, 2 — будущая зона, 3 — края черновиков (пунктир).
         private const int ZoneLines = 0;
@@ -66,7 +63,6 @@ namespace Emberhold.Gameplay.Workers
         private Material volumeMaterial;
         private bool ownsVolumeMaterial;
         private Volume preview;
-        private GUIStyle labelStyle;
         private readonly List<ZoneHandle> handles = new();
         // Ручка под курсором и та, которую тянут (номер в раскладке выбранной зоны); −1 — нет.
         private int hoveredHandle = -1;
@@ -120,33 +116,26 @@ namespace Emberhold.Gameplay.Workers
             _ => "выровнять",
         };
 
-        private static string ModeHint(LevelZoneMode mode) => mode switch
+        public static string ModeHint(LevelZoneMode mode) => mode switch
         {
             LevelZoneMode.Dig => "Выкопать: всё выше уровня (жёлтое)",
             LevelZoneMode.Fill => "Нарастить: землёй до уровня (голубое)",
             _ => "Выровнять: сначала выкопать жёлтое, потом нарастить голубое",
         };
 
-        private static readonly LevelZoneMode[] Modes = { LevelZoneMode.Dig, LevelZoneMode.Fill, LevelZoneMode.Level };
+        public static readonly LevelZoneMode[] Modes = { LevelZoneMode.Dig, LevelZoneMode.Fill, LevelZoneMode.Level };
 
         private void OnBlockChanged(Vector3Int _) => worldStamp++;
 
         private void OnBlocksFell(IReadOnlyList<Emberhold.World.Editing.BlockFall> _) => worldStamp++;
 
         /// <summary>Указатель (экранные координаты Input System, y снизу) над панелью зоны.</summary>
-        public bool IsOverPanel(Vector2 pointer) => PanelShown && PanelRect().Contains(new Vector2(pointer.x, Screen.height - pointer.y));
 
         private bool ZoneTool => editor != null && editor.Tool is BlockTool.ChopZone or BlockTool.DigZone or BlockTool.GatherZone;
 
-        private bool PanelShown => crew != null && ZoneTool && crew.SelectedZone != null;
+        /// <summary>Панель выбранной зоны открыта (её рисует HUD): выбран инструмент зон и зона.</summary>
+        public bool PanelShown => crew != null && ZoneTool && crew.SelectedZone != null;
 
-        private Rect PanelRect()
-        {
-            var height = crew != null && crew.SelectedZone is LevelZone ? 330f : 178f;
-            if (crew != null && crew.SelectedZone is { IsDraft: true })
-                height += 46f;
-            return new Rect((Screen.width - PanelWidth) * 0.5f, Screen.height - height - PanelBottom, PanelWidth, height);
-        }
 
         private void LateUpdate()
         {
@@ -484,112 +473,20 @@ namespace Emberhold.Gameplay.Workers
             }
         }
 
-        private void OnGUI()
+        /// <summary>Подписи зон над их серединой для HUD, в мире.</summary>
+        public IEnumerable<(Vector3 world, string text)> WorldLabels()
         {
             if (crew == null || space == null)
-                return;
-            var camera = UnityEngine.Camera.main;
-            labelStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
-            if (camera != null)
+                yield break;
+            foreach (var zone in crew.Zones.All)
             {
-                foreach (var zone in crew.Zones.All)
-                {
-                    var center = zone.Center;
-                    var column = new Vector2Int(Mathf.FloorToInt(center.x), Mathf.FloorToInt(center.y));
-                    var point = new Vector3(center.x, crew.GroundHeight(column) + 1.6f, center.y);
-                    var screen = camera.WorldToScreenPoint(space.TransformPoint(point));
-                    if (screen.z <= 0f)
-                        continue;
-                    var text = Label(zone);
-                    var size = labelStyle.CalcSize(new GUIContent(text));
-                    GUI.Label(new Rect(screen.x - size.x * 0.5f, Screen.height - screen.y - size.y, size.x, size.y), text, labelStyle);
-                }
+                var center = zone.Center;
+                var column = new Vector2Int(Mathf.FloorToInt(center.x), Mathf.FloorToInt(center.y));
+                yield return (space.TransformPoint(new Vector3(center.x, crew.GroundHeight(column) + 1.6f, center.y)), Label(zone));
             }
-            if (PanelShown)
-                DrawPanel(crew.SelectedZone);
         }
 
-        private void DrawPanel(WorkZone zone)
-        {
-            GUILayout.BeginArea(PanelRect(), GUI.skin.box);
-            if (zone.IsDraft)
-                GUILayout.Label("Черновик: рабочие не придут, пока не нажмёшь «Начать»");
-            if (zone is CircleZone chop)
-            {
-                GUILayout.Label(zone is GatherZone
-                    ? "Зона сбора: трава с кустов в круге, голые ждут"
-                    : "Зона рубки: деревья и пни в круге");
-                var radius = Stepper("Радиус", chop.Radius.ToString(), chop.Radius > CircleZone.MinRadius, chop.Radius < CircleZone.MaxRadius);
-                if (radius != 0)
-                    crew.Zones.SetRadius(chop, chop.Radius + radius, crew.Orders);
-            }
-            else if (zone is LevelZone level)
-            {
-                GUILayout.Label(ModeHint(level.Mode));
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("Режим", GUILayout.Width(80f));
-                foreach (var mode in Modes)
-                {
-                    var name = ModeVerb(mode);
-                    var label = level.Mode == mode ? $"[{name}]" : name;
-                    if (GUILayout.Button(label, GUILayout.Width(84f)) && level.Mode != mode)
-                        crew.Zones.SetMode(level, mode, crew.Orders);
-                }
-                GUILayout.EndHorizontal();
-                var length = Stepper("Длина", level.Size.x.ToString(), level.Size.x > LevelZone.MinSize, level.Size.x < LevelZone.MaxSize);
-                if (length != 0)
-                    crew.Zones.SetSize(level, level.Size + new Vector2Int(length, 0), crew.Orders);
-                var width = Stepper("Ширина", level.Size.y.ToString(), level.Size.y > LevelZone.MinSize, level.Size.y < LevelZone.MaxSize);
-                if (width != 0)
-                    crew.Zones.SetSize(level, level.Size + new Vector2Int(0, width), crew.Orders);
-                var top = Stepper("Верх", $"высота {level.Top}", level.Top > 0, true);
-                if (top != 0)
-                    crew.Zones.SetTop(level, level.Top + top, crew.Orders);
-                var height = Stepper("Уровень", $"высота {level.Level}", level.Level > 0, true);
-                if (height != 0)
-                    crew.Zones.SetLevel(level, level.Level + height, crew.Orders);
-                var bottom = Stepper("Низ", $"высота {level.Bottom}", level.Bottom > 0, true);
-                if (bottom != 0)
-                    crew.Zones.SetBottom(level, level.Bottom + bottom, crew.Orders);
-            }
-            var priority = Stepper("Приоритет", PriorityLabel.Name(zone.Priority), zone.Priority > OrderPriority.Normal,
-                zone.Priority < OrderPriority.Urgent);
-            if (priority != 0)
-                crew.Zones.SetPriority(zone, zone.Priority + priority);
-            var max = zone.Assignment.MaxWorkers;
-            var people = Stepper("Людей", $"{max} (сейчас {zone.Assignment.Workers.Count})", max > 1, max < crew.Workers.Count);
-            if (people != 0)
-                crew.Zones.SetMaxWorkers(zone, max + people, crew.Workers.Count);
-            GUILayout.Label($"Приказов в зоне: {zone.Assignment.Orders.Count}");
-            GUILayout.BeginHorizontal();
-            if (zone.IsDraft && GUILayout.Button($"Начать ({Keys.Key("Building/StartZone")})"))
-                crew.StartZone(zone);
-            if (GUILayout.Button("Снять зону"))
-                crew.RemoveZone(zone);
-            if (GUILayout.Button("Закрыть"))
-                crew.SelectedZone = null;
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
-        }
 
-        /// <summary>Строка «название [−] значение [+]»; возвращает −1, 0 или +1 — какую кнопку нажали.</summary>
-        private static int Stepper(string title, string value, bool canLower, bool canRaise)
-        {
-            var step = 0;
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(title, GUILayout.Width(80f));
-            GUI.enabled = canLower;
-            if (GUILayout.Button("−", GUILayout.Width(32f)))
-                step = -1;
-            GUI.enabled = true;
-            GUILayout.Label(value, GUILayout.Width(160f));
-            GUI.enabled = canRaise;
-            if (GUILayout.Button("+", GUILayout.Width(32f)))
-                step = 1;
-            GUI.enabled = true;
-            GUILayout.EndHorizontal();
-            return step;
-        }
 
         private void Begin()
         {

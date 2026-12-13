@@ -13,4 +13,4 @@
 | Кусты | `World/Bushes/BushMeshBuilder.cs` | Модели из Blender |
 | Мелочь на земле (пучки, цветы, грибы) | `World/Vegetation/GroundCoverMeshBuilder.cs` | Модели из Blender |
 
-Отладочный интерфейс на `OnGUI` — тоже временный, его переносим на UI Toolkit в #185.
+Отладочный интерфейс на `OnGUI` перенесён на UI Toolkit в #185 (см. [hud.md](hud.md)).

@@ -1,0 +1,196 @@
+/* Игровой HUD (#185). Уровень «рабочее»: читается поверх мира, без финального оформления. */
+.hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.hud-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.hud-panel {
+    background-color: rgba(14, 16, 20, 0.82);
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: rgba(90, 66, 44, 0.9);
+    padding: 8px 10px;
+}
+.hud-button {
+    height: 30px;
+    margin: 2px 3px;
+    padding: 0 10px;
+    font-size: 15px;
+    color: rgb(235, 225, 210);
+    background-color: rgb(42, 38, 36);
+    border-width: 1px;
+    border-color: rgb(90, 66, 44);
+    border-radius: 5px;
+}
+.hud-button:hover {
+    border-color: rgb(255, 170, 80);
+}
+.hud-button:disabled {
+    color: rgb(110, 110, 115);
+    border-color: rgb(50, 50, 55);
+}
+
+/* Строки состояния справа сверху */
+.status {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    align-items: flex-end;
+}
+.status-line {
+    font-size: 16px;
+    color: rgb(240, 235, 225);
+    background-color: rgba(10, 12, 16, 0.55);
+    padding: 2px 8px;
+    margin-bottom: 3px;
+    border-radius: 4px;
+}
+.debug-buttons {
+    flex-direction: row;
+    margin-top: 4px;
+}
+
+/* Панель инструментов слева */
+.tools {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    width: 470px;
+}
+.tool-line {
+    font-size: 15px;
+    color: rgb(225, 220, 210);
+    white-space: normal;
+    margin: 1px 0;
+}
+.tool-line--active {
+    color: rgb(255, 211, 77);
+    -unity-font-style: bold;
+}
+
+/* Надписи над миром */
+.world-label {
+    font-size: 14px;
+    color: rgb(240, 235, 225);
+    background-color: rgba(10, 12, 16, 0.7);
+    padding: 1px 6px;
+    border-radius: 4px;
+    -unity-text-align: middle-center;
+}
+.world-label--zone {
+    color: rgb(255, 225, 150);
+}
+.fuel-bar {
+    align-items: center;
+}
+.fuel-bar__frame {
+    width: 70px;
+    height: 8px;
+    background-color: rgba(0, 0, 0, 0.65);
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.8);
+}
+.fuel-bar__fill {
+    height: 100%;
+}
+.fuel-bar__number {
+    font-size: 12px;
+    color: rgb(240, 235, 225);
+    -unity-text-align: upper-center;
+}
+
+/* Подсказка у курсора */
+.cursor-hint {
+    position: absolute;
+    font-size: 15px;
+    color: rgb(255, 235, 200);
+    background-color: rgba(10, 12, 16, 0.8);
+    padding: 3px 8px;
+    border-radius: 4px;
+    max-width: 480px;
+    white-space: normal;
+}
+
+/* Панель выбранной зоны внизу по центру */
+.zone-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    align-items: center;
+}
+.zone-panel {
+    width: 460px;
+}
+.zone-note {
+    font-size: 15px;
+    color: rgb(225, 220, 210);
+    white-space: normal;
+    margin: 2px 0;
+}
+.zone-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0;
+}
+.zone-row__title {
+    width: 100px;
+    font-size: 15px;
+    color: rgb(225, 220, 210);
+}
+.zone-row__value {
+    width: 190px;
+    font-size: 15px;
+    color: rgb(240, 235, 225);
+    -unity-text-align: middle-center;
+}
+.zone-step {
+    width: 34px;
+    padding: 0;
+}
+.zone-mode--active {
+    border-color: rgb(255, 170, 80);
+    color: rgb(255, 211, 77);
+}
+.zone-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+/* Отсчёт и проигрыш */
+.countdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 24%;
+    font-size: 30px;
+    color: rgb(255, 140, 90);
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+.defeat {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(8, 10, 14, 0.6);
+}
+.defeat-line {
+    font-size: 22px;
+    color: rgb(235, 225, 210);
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
