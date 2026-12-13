@@ -1,0 +1,67 @@
+/* Меню и пауза. Уровень «рабочее»: тёплый огонь на холодном тёмном фоне, без финального оформления. */
+.screen {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+.screen--dim {
+    background-color: rgba(8, 10, 14, 0.72);
+}
+.menu {
+    width: 360px;
+    padding: 32px 36px;
+    background-color: rgba(18, 20, 26, 0.92);
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: rgb(70, 52, 36);
+    align-items: stretch;
+}
+.title {
+    font-size: 52px;
+    -unity-font-style: bold;
+    color: rgb(255, 170, 80);
+    -unity-text-align: middle-center;
+    margin-bottom: 6px;
+    letter-spacing: 4px;
+}
+.subtitle {
+    font-size: 16px;
+    color: rgb(150, 160, 175);
+    -unity-text-align: middle-center;
+    margin-bottom: 28px;
+}
+.heading {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(235, 225, 210);
+    -unity-text-align: middle-center;
+    margin-bottom: 22px;
+}
+.menu-button {
+    height: 48px;
+    margin: 6px 0;
+    font-size: 20px;
+    color: rgb(235, 225, 210);
+    background-color: rgb(42, 38, 36);
+    border-width: 1px;
+    border-color: rgb(90, 66, 44);
+    border-radius: 6px;
+}
+.menu-button:hover {
+    background-color: rgb(70, 50, 34);
+    border-color: rgb(255, 170, 80);
+}
+.menu-button:active {
+    background-color: rgb(95, 62, 34);
+}
+.menu-button:disabled {
+    color: rgb(110, 110, 115);
+    background-color: rgb(30, 30, 33);
+    border-color: rgb(50, 50, 55);
+}
+.hint {
+    font-size: 13px;
+    color: rgb(120, 128, 140);
+    -unity-text-align: middle-center;
+    margin-top: 18px;
+}

@@ -28,7 +28,7 @@ namespace Emberhold.Gameplay.Building
         Pallet,
         /// <summary>Чертёж костра: рабочие приносят поленья и ставят новый костёр на блок под курсором.</summary>
         Campfire,
-        /// <summary>Без инструмента (Esc или 0): ЛКМ только бьёт ползунов и ничего не меняет в мире.</summary>
+        /// <summary>Без инструмента (Esc или 0; Esc снимает инструмент через паузу, #182): ЛКМ только бьёт ползунов и ничего не меняет в мире.</summary>
         None,
         /// <summary>Зона рубки (8, #167): круг, в котором рабочие рубят все деревья и корчуют пни; клик по зоне открывает её панель.</summary>
         ChopZone,
@@ -1069,7 +1069,7 @@ namespace Emberhold.Gameplay.Building
                 var line = $"{key} — {ToolHint(tool)}";
                 GUILayout.Label(tool == Tool ? $"<b><color=#FFD34D>▶ {line}</color></b>" : $"   {line}", hintStyle);
             }
-            GUILayout.Label(Tool == BlockTool.None ? "цифра — взять инструмент" : "Esc или 0 — без инструмента, ЛКМ — применить", hintStyle);
+            GUILayout.Label(Tool == BlockTool.None ? "цифра — взять инструмент, Esc — пауза" : "Esc или 0 — без инструмента, ЛКМ — применить", hintStyle);
             if (Tool is BlockTool.Blueprint or BlockTool.DigOrder or BlockTool.Campfire)
                 GUILayout.Label("Shift+ЛКМ по приказу — уровень: обычный → высокий → срочный", hintStyle);
             if (Tool is BlockTool.ChopZone or BlockTool.GatherZone && workers != null)

@@ -1657,17 +1657,6 @@
                 },
                 {
                     "name": "",
-                    "id": "ec3c672d-335f-4fdc-bd49-cf50cd29b195",
-                    "path": "<Keyboard>/escape",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "ToolNone",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "be70422b-f371-4b27-a5cb-9d574676dff2",
                     "path": "<Keyboard>/0",
                     "interactions": "",
@@ -1883,6 +1872,34 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Restart",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "Menu",
+            "id": "570ac088-f860-45c6-9837-6dbad5551ada",
+            "actions": [
+                {
+                    "name": "Pause",
+                    "type": "Button",
+                    "id": "661b1ea9-1497-4b20-b58f-9f48f21d1770",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "3e3e60bc-ec82-42f2-9533-a5c90a1671f4",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Pause",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
