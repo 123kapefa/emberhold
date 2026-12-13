@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="screen" class="screen screen--dim">
+        <ui:VisualElement class="menu">
+            <ui:Label text="Пауза" class="heading" />
+            <ui:Button name="resume" text="Продолжить" class="menu-button" />
+            <ui:Button name="settings" text="Настройки" class="menu-button" />
+            <ui:Button name="main-menu" text="Выйти в меню" class="menu-button" />
+            <ui:Label text="Esc — продолжить" class="hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
