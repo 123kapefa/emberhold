@@ -165,6 +165,19 @@ namespace Emberhold.Gameplay.Enemies
 
 
 
+        private LightSource RandomLitSource()
+        {
+            LightSource chosen = null;
+            var lit = 0;
+            foreach (var source in zone.Sources)
+            {
+                // Равновероятный выбор за один проход.
+                if (source.IsLit && UnityEngine.Random.Range(0, ++lit) == 0)
+                    chosen = source;
+            }
+            return chosen;
+        }
+
         /// <summary>Есть ли в сцене туман, который можно выключить кнопкой отладки.</summary>
         public bool HasFog => fog != null;
 
