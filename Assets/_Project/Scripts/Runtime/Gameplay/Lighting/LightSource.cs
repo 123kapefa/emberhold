@@ -88,7 +88,7 @@ namespace Emberhold.Gameplay.Lighting
         /// <summary>Отнять топливо (ползуны гасят огонь). Возвращает, сколько отнято; без топлива огонь гаснет.</summary>
         public float DrainFuel(float amount)
         {
-            if (Fuel == null)
+            if (Fuel == null || Dev.DevCheats.ImmortalFires)
                 return 0f;
             var drained = Fuel.Burn(1f, amount);
             if (drained > 0f)
@@ -108,7 +108,7 @@ namespace Emberhold.Gameplay.Lighting
         /// <summary>Сжечь топливо как за seconds секунд ночи, с расходом текущей ночи.</summary>
         public void BurnFuel(float seconds)
         {
-            if (Fuel == null || Fuel.Burn(seconds, BurnPerSecond) <= 0f)
+            if (Fuel == null || Dev.DevCheats.ImmortalFires || Fuel.Burn(seconds, BurnPerSecond) <= 0f)
                 return;
             ApplyFuel();
         }

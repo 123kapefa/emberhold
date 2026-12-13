@@ -61,3 +61,15 @@
     color: rgb(120, 128, 140);
     margin-top: 6px;
 }
+.dev-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.dev-row > .dev-button {
+    flex-grow: 1;
+    margin-right: 4px;
+}
+.dev-button--on {
+    border-color: rgb(140, 200, 255);
+    color: rgb(140, 200, 255);
+}

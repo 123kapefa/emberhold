@@ -12,7 +12,12 @@ namespace Emberhold.Gameplay.Menu
         public const string MainMenu = "MainMenu";
         public const string Game = "Prototype";
 
-        public static void StartNewGame() => Load(Game);
+        /// <summary>Новая игра: переключатели режима разработчика снимаются.</summary>
+        public static void StartNewGame()
+        {
+            Dev.DevCheats.Reset();
+            Load(Game);
+        }
 
         public static void LoadMainMenu() => Load(MainMenu);
 
