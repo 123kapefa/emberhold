@@ -37,7 +37,6 @@ namespace Emberhold.Gameplay.Workers
         private Transform space;
         private Material lineMaterial;
         private float height;
-        private GUIStyle labelStyle;
         private MaterialPropertyBlock properties;
 
         /// <summary>Связать с отрядом: space — мир блоков, material — Unlit-материал линий (цвет через _BaseColor), height — рост рабочего.</summary>
@@ -134,26 +133,14 @@ namespace Emberhold.Gameplay.Workers
         }
 
         /// <summary>Подписи над рабочими: что делает, цветом вида работы.</summary>
-        private void OnGUI()
+        /// <summary>Подписи «что делает» над рабочими для HUD: точка над головой в мире, текст, цвет занятия.</summary>
+        public IEnumerable<(Vector3 world, string text, Color color)> WorldLabels()
         {
-            if (crew == null || space == null || crew.Workers.Count == 0)
-                return;
-            var camera = UnityEngine.Camera.main;
-            if (camera == null)
-                return;
-            labelStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
+            if (crew == null || space == null)
+                yield break;
             foreach (var worker in crew.Workers)
-            {
-                var top = space.TransformPoint(worker.Position + Vector3.up * (height + LabelLift));
-                var screen = camera.WorldToScreenPoint(top);
-                if (screen.z <= 0f)
-                    continue;
-                var text = WorkerStatus.Text(worker);
-                labelStyle.normal.textColor = ColorOf(WorkerStatus.Activity(worker));
-                var size = labelStyle.CalcSize(new GUIContent(text));
-                // GUI считает y сверху, экран — снизу.
-                GUI.Label(new Rect(screen.x - size.x * 0.5f, Screen.height - screen.y - size.y, size.x, size.y), text, labelStyle);
-            }
+                yield return (space.TransformPoint(worker.Position + Vector3.up * (height + LabelLift)),
+                    WorkerStatus.Text(worker), ColorOf(WorkerStatus.Activity(worker)));
         }
 
         private void OnDestroy()

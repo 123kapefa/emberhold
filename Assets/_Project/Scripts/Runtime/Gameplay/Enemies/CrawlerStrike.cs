@@ -48,7 +48,8 @@ namespace Emberhold.Gameplay.Enemies
 
         private void Update()
         {
-            if (targetCamera == null || point == null || strike == null || !strike.WasPressedThisFrame())
+            if (targetCamera == null || point == null || strike == null || !strike.WasPressedThisFrame()
+                || Hud.HudPointer.IsOverUi(point.ReadValue<Vector2>()))
                 return;
             if (Crawler.TryPickNear(targetCamera, point.ReadValue<Vector2>(), maxDistance,
                     Crawler.PickRadiusScreenFraction * Screen.height, out var crawler))

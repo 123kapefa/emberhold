@@ -91,7 +91,6 @@ namespace Emberhold.Gameplay.Workers
         private int shownOrdersVersion = -1;
         private int shownPalletsVersion = -1;
         private float urgentTimer;
-        private GUIStyle palletLabelStyle;
         private WorkZoneView zoneView;
 
         /// <summary>Чертежи и приказы копать.</summary>
@@ -123,8 +122,11 @@ namespace Emberhold.Gameplay.Workers
         /// <summary>Высота земли в столбце мира блоков: на ней вид рисует круги зон.</summary>
         public float GroundHeight(Vector2Int column) => context != null ? context.Surface.Height(column) : 0f;
 
-        /// <summary>Указатель (экранные координаты Input System) над панелью зоны: клик достаётся ей, а не миру.</summary>
-        public bool IsOverZonePanel(Vector2 pointer) => zoneView != null && zoneView.IsOverPanel(pointer);
+        /// <summary>Вид зон: HUD берёт у него подписи зон и открыта ли панель выбранной зоны.</summary>
+        public WorkZoneView ZoneView => zoneView;
+
+        /// <summary>Подписи «что делает» над рабочими (HUD).</summary>
+        public WorkerStatusView StatusView { get; private set; }
 
         /// <summary>
         /// Ручки выбранной зоны (стороны, углы, уровень, перенос, радиус): редактор зовёт раз в кадр раньше своих кликов.
@@ -176,7 +178,8 @@ namespace Emberhold.Gameplay.Workers
             UpdateLight();
             Spawn();
             // Подпись «что делает» и линия пути над рабочими — отдельный вид, логику рабочих он только читает.
-            gameObject.AddComponent<WorkerStatusView>().Bind(this, worldView.transform, outlineMaterial, settings.Height);
+            StatusView = gameObject.AddComponent<WorkerStatusView>();
+            StatusView.Bind(this, worldView.transform, outlineMaterial, settings.Height);
             // Зоны работ (круги, прямоугольники и уровни), их подписи и панель зоны — тоже отдельный вид.
             zoneView = gameObject.AddComponent<WorkZoneView>();
             zoneView.Bind(this, editor, worldView.transform, outlineMaterial, zoneVolumeMaterial);
@@ -864,16 +867,13 @@ namespace Emberhold.Gameplay.Workers
         /// Подписи над поддонами (что лежит и сколько из скольких), над чертежами костров (сколько брёвен уже принесли, #150)
         /// и над приказами высокого и срочного уровня (#163).
         /// </summary>
-        private void OnGUI()
+        /// <summary>Подписи над поддонами (сколько лежит) и над приказами (уровень, у костра — сколько принесли) для HUD, в мире.</summary>
+        public IEnumerable<(Vector3 world, string text)> WorldLabels()
         {
-            if (context == null)
-                return;
-            var camera = UnityEngine.Camera.main;
-            if (camera == null)
-                return;
-            palletLabelStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
+            if (context == null || worldView == null)
+                yield break;
             foreach (var pallet in Pallets.All)
-                DrawLabel(camera, pallet.Center + Vector3.up * (Pallet.Height + 0.3f),
+                yield return (worldView.transform.TransformPoint(pallet.Center + Vector3.up * (Pallet.Height + 0.3f)),
                     PalletLabel.Text(pallet, Pallets.Capacity(pallet.ItemId)));
             foreach (var order in Orders.Orders)
             {
@@ -884,20 +884,10 @@ namespace Emberhold.Gameplay.Workers
                     text = text != null ? $"{text} · {progress}" : progress;
                 }
                 if (text != null)
-                    DrawLabel(camera, order.Cell + new Vector3(0.5f, 1.3f, 0.5f), text);
+                    yield return (worldView.transform.TransformPoint(order.Cell + new Vector3(0.5f, 1.3f, 0.5f)), text);
             }
         }
 
-        /// <summary>Подпись в рамке, нижним краем над точкой мира (в координатах блоков).</summary>
-        private void DrawLabel(UnityEngine.Camera camera, Vector3 localPoint, string text)
-        {
-            var screen = camera.WorldToScreenPoint(worldView.transform.TransformPoint(localPoint));
-            if (screen.z <= 0f)
-                return;
-            var size = palletLabelStyle.CalcSize(new GUIContent(text));
-            // GUI считает y сверху, экран — снизу.
-            GUI.Label(new Rect(screen.x - size.x * 0.5f, Screen.height - screen.y - size.y, size.x, size.y), text, palletLabelStyle);
-        }
 
         /// <summary>Огонь как цель для топлива рабочих.</summary>
         private sealed class FuelTarget : IFuelTarget

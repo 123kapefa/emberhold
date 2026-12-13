@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Emberhold.Gameplay.Enemies;
+using Emberhold.Gameplay.Hud;
 using Emberhold.Gameplay.Lighting;
 using Emberhold.Gameplay.Trees;
 using Emberhold.Gameplay.Workers;
@@ -413,13 +414,13 @@ namespace Emberhold.Gameplay.Building
             (cameraOrbitHold != null && cameraOrbitHold.IsPressed()) || (cameraPanHold != null && cameraPanHold.IsPressed());
 
         /// <summary>
-        /// Щелчок пришёлся по ползуну или рядом с ним (его бьёт CrawlerStrike), по кнопкам спаунера или по панели зоны рубки:
+        /// Щелчок пришёлся по ползуну или рядом с ним (его бьёт CrawlerStrike) или по интерфейсу (кнопки, панель зоны):
         /// блок за ними не трогаем.
         /// </summary>
         private bool IsStrikingCrawler()
         {
             var pointer = point.ReadValue<Vector2>();
-            return CrawlerSpawner.IsOverButtons(pointer) || workers != null && workers.IsOverZonePanel(pointer)
+            return HudPointer.IsOverUi(pointer)
                 || Crawler.TryPickNear(targetCamera, pointer, settings.MaxRayDistance, Crawler.PickRadiusScreenFraction * Screen.height, out _);
         }
 
@@ -1050,59 +1051,48 @@ namespace Emberhold.Gameplay.Building
             cracks.SetActive(crackIndices.Count > 0);
         }
 
-        private GUIStyle hintStyle;
 
         /// <summary>
         /// Подсказка инструментов списком в левом верхнем углу: каждый инструмент своей строкой, выбранный выделен,
         /// строки переносятся по ширине окна, чтобы ничего не уходило за край (#149). У костра — его цена (#150).
         /// </summary>
-        private void OnGUI()
+        /// <summary>
+        /// Строки панели инструментов для HUD: что выбрано, клавиши инструментов (выбранный — highlight), подсказки к инструменту.
+        /// Клавиши — из текущих назначений (#184).
+        /// </summary>
+        public IEnumerable<(string text, bool highlight)> HintLines()
         {
             if (map == null)
-                return;
-            hintStyle ??= new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true };
-            var width = Mathf.Min(HintWidth, Screen.width - 20f);
-            GUILayout.BeginArea(new Rect(10f, 10f, width, Screen.height - 20f));
-            GUILayout.BeginVertical(GUI.skin.box);
-            GUILayout.Label(Tool == BlockTool.None ? "Без инструмента: ЛКМ — бить ползунов" : $"Инструмент: {ToolName(Tool)}", hintStyle);
+                yield break;
+            yield return (Tool == BlockTool.None ? $"Без инструмента: {Keys.Key("Enemies/Strike")} — бить ползунов" : $"Инструмент: {ToolName(Tool)}", false);
             foreach (var (key, tool) in ToolKeys())
-            {
-                var line = $"{key} — {ToolHint(tool)}";
-                GUILayout.Label(tool == Tool ? $"<b><color=#FFD34D>▶ {line}</color></b>" : $"   {line}", hintStyle);
-            }
-            GUILayout.Label(Tool == BlockTool.None ? "клавиша инструмента — взять, Esc — пауза" : $"Esc или {Keys.Key("Building/ToolNone")} — без инструмента, {Keys.Key("Building/Use")} — применить", hintStyle);
+                yield return ($"{key} — {ToolHint(tool)}", tool == Tool);
+            yield return (Tool == BlockTool.None ? "клавиша инструмента — взять, Esc — пауза" : $"Esc или {Keys.Key("Building/ToolNone")} — без инструмента, {Keys.Key("Building/Use")} — применить", false);
             if (Tool is BlockTool.Blueprint or BlockTool.DigOrder or BlockTool.Campfire)
-                GUILayout.Label($"{Keys.Key("Building/RaisePriority")}+{Keys.Key("Building/Use")} по приказу — уровень: обычный → высокий → срочный", hintStyle);
+                yield return ($"{Keys.Key("Building/RaisePriority")}+{Keys.Key("Building/Use")} по приказу — уровень: обычный → высокий → срочный", false);
             if (Tool is BlockTool.ChopZone or BlockTool.GatherZone && workers != null)
-                GUILayout.Label(workers.SelectedZone != null
+                yield return (workers.SelectedZone != null
                     ? $"{Keys.Key("Building/Use")} по зоне — выбрать, по земле — новая зона; {SlabKeys()} — радиус выбранной, {Keys.Key("Building/StartZone")} — начать черновик"
-                    : $"{Keys.Key("Building/Use")} — поставить зону или выбрать; {SlabKeys()} — радиус {workers.NewZoneRadius}", hintStyle);
+                    : $"{Keys.Key("Building/Use")} — поставить зону или выбрать; {SlabKeys()} — радиус {workers.NewZoneRadius}", false);
             if (Tool == BlockTool.DigZone && workers != null)
-                GUILayout.Label(workers.SelectedZone is LevelZone
+                yield return (workers.SelectedZone is LevelZone
                     ? $"{Keys.Key("Building/Use")} по зоне — выбрать, протяжка по земле — новая зона; {SlabKeys()} — уровень выбранной, {Keys.Key("Building/StartZone")} — начать черновик"
-                    : $"Зажать {Keys.Key("Building/Use")} и протянуть — черновик зоны: копать всё выше уровня (на блок ниже начала); настроить и «Начать»", hintStyle);
+                    : $"Зажать {Keys.Key("Building/Use")} и протянуть — черновик зоны: копать всё выше уровня (на блок ниже начала); настроить и «Начать»", false);
             if (PlacesBlocks)
             {
                 var form = BuildSelection.FormName(Selection.Form);
                 if (Selection.Form == BuildForm.Slab)
                     form += $" {Selection.SlabHeight}/16";
-                GUILayout.Label($"{form}, {BuildSelection.MaterialName(Selection.Material)}, поворот {Selection.Rotation * 90}°", hintStyle);
-                GUILayout.Label($"{Keys.Key("Building/NextForm")} — форма, {Keys.Key("Building/NextMaterial")} — материал, щелчок {Keys.Key("Building/Rotate")} — повернуть, {SlabKeys()} — высота полублока", hintStyle);
-            }
-            GUILayout.EndVertical();
-            GUILayout.EndArea();
-
-            var message = HoverMessage() ?? (Time.unscaledTime < blockedMessageUntil ? blockedMessage : null);
-            if (message != null)
-            {
-                // Подсказка у курсора: GUI считает y сверху, экран — снизу.
-                var mouse = point.ReadValue<Vector2>();
-                var rect = new Rect(mouse.x + 16f, Screen.height - mouse.y - 8f, 360f, 24f);
-                GUI.Label(rect, message);
+                yield return ($"{form}, {BuildSelection.MaterialName(Selection.Material)}, поворот {Selection.Rotation * 90}°", false);
+                yield return ($"{Keys.Key("Building/NextForm")} — форма, {Keys.Key("Building/NextMaterial")} — материал, щелчок {Keys.Key("Building/Rotate")} — повернуть, {SlabKeys()} — высота полублока", false);
             }
         }
 
-        private const float HintWidth = 380f;
+        /// <summary>Подсказка у курсора (что под ним или почему нельзя); null — нет.</summary>
+        public string CursorMessage => map == null ? null : HoverMessage() ?? (Time.unscaledTime < blockedMessageUntil ? blockedMessage : null);
+
+        /// <summary>Где курсор, экранные координаты ввода (от левого нижнего угла).</summary>
+        public Vector2 PointerPosition => point != null ? point.ReadValue<Vector2>() : Vector2.zero;
 
         /// <summary>Клавиши «ниже» и «выше» (полублок, радиус и уровень зоны), по умолчанию «[ ]».</summary>
         private static string SlabKeys() => $"{Keys.Key("Building/SlabLower")} {Keys.Key("Building/SlabHigher")}";

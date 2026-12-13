@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="world-labels" class="hud-layer" picking-mode="Ignore" />
+        <ui:VisualElement name="tools" class="hud-panel tools" picking-mode="Ignore" />
+        <ui:VisualElement name="status" class="status" picking-mode="Ignore">
+            <ui:Label name="day-line" class="status-line" picking-mode="Ignore" />
+            <ui:Label name="fuel-line" class="status-line" picking-mode="Ignore" />
+            <ui:Label name="crawler-line" class="status-line" picking-mode="Ignore" />
+            <ui:Label name="score-line" class="status-line" picking-mode="Ignore" />
+            <ui:VisualElement class="debug-buttons" picking-mode="Ignore">
+                <ui:Button name="toggle-fog" class="hud-button" />
+                <ui:Button name="spawn-crawler" text="Выпустить ползуна" class="hud-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="zone-dock" picking-mode="Ignore">
+            <ui:VisualElement name="zone-panel" class="hud-panel zone-panel" />
+        </ui:VisualElement>
+        <ui:Label name="countdown" class="countdown" picking-mode="Ignore" />
+        <ui:VisualElement name="defeat" class="defeat" picking-mode="Ignore">
+            <ui:VisualElement class="menu">
+                <ui:Label text="Костёр погас. Поражение" class="heading" />
+                <ui:Label name="defeat-nights" class="defeat-line" />
+                <ui:Label name="defeat-kills" class="defeat-line" />
+                <ui:Button name="restart" class="menu-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="cursor-hint" class="cursor-hint" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>
