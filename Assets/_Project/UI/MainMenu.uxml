@@ -1,11 +1,13 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="Settings" src="project://database/Assets/_Project/UI/Settings.uxml?fileID=9197481963319205126&amp;guid=61cae93ead5a4c92b694884503c69fdd&amp;type=3#Settings" />
     <ui:VisualElement name="screen" class="screen">
-        <ui:VisualElement class="menu">
+        <ui:VisualElement name="main-panel" class="menu">
             <ui:Label text="EMBERHOLD" class="title" />
             <ui:Label text="Свет против тумана" class="subtitle" />
             <ui:Button name="new-game" text="Новая игра" class="menu-button" />
             <ui:Button name="settings" text="Настройки" class="menu-button" />
             <ui:Button name="quit" text="Выход" class="menu-button" />
         </ui:VisualElement>
+        <ui:Instance template="Settings" name="settings-screen" />
     </ui:VisualElement>
 </ui:UXML>
