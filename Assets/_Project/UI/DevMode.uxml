@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="dev-dock" class="dev-dock" picking-mode="Ignore">
+        <ui:VisualElement name="dev-panel" class="hud-panel dev-panel">
+            <ui:VisualElement class="dev-header">
+                <ui:Label text="Режим разработчика" class="dev-title" />
+                <ui:Button name="dev-close" text="×" class="hud-button dev-close" />
+            </ui:VisualElement>
+            <ui:VisualElement name="dev-tabs" class="dev-tabs" />
+            <ui:ScrollView name="dev-content" class="dev-content" />
+            <ui:Label text="F1 — открыть и закрыть" class="dev-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

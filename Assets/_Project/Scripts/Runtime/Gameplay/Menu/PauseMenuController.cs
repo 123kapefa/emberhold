@@ -35,6 +35,8 @@ namespace Emberhold.Gameplay.Menu
         private Button resume;
         private Button settings;
         private Button mainMenu;
+        private Button devMode;
+        private Dev.DevMode dev;
         private VisualElement pausePanel;
         private float timeScaleBeforePause = 1f;
 
@@ -65,6 +67,10 @@ namespace Emberhold.Gameplay.Menu
             resume.clicked += Resume;
             settings.clicked += OpenSettings;
             mainMenu.clicked += ExitToMainMenu;
+            devMode = root.Q<Button>("dev-mode");
+            dev = Dev.DevMode.IsAvailable ? FindAnyObjectByType<Dev.DevMode>() : null;
+            devMode.style.display = dev != null ? DisplayStyle.Flex : DisplayStyle.None;
+            devMode.clicked += OpenDevMode;
             Show(false);
         }
 
@@ -76,6 +82,8 @@ namespace Emberhold.Gameplay.Menu
                 resume.clicked -= Resume;
             if (mainMenu != null)
                 mainMenu.clicked -= ExitToMainMenu;
+            if (devMode != null)
+                devMode.clicked -= OpenDevMode;
             if (settings != null)
                 settings.clicked -= OpenSettings;
             if (SettingsScreen != null)
@@ -147,6 +155,15 @@ namespace Emberhold.Gameplay.Menu
                 other.Enable();
             suspended.Clear();
             Show(false);
+        }
+
+        /// <summary>Снять паузу и открыть режим разработчика (#186).</summary>
+        public void OpenDevMode()
+        {
+            if (dev == null)
+                return;
+            Resume();
+            dev.Open();
         }
 
         /// <summary>Снять паузу и выйти в главное меню.</summary>
