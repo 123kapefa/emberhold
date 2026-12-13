@@ -10,7 +10,7 @@ namespace Emberhold.Gameplay.Menu
     /// <summary>
     /// Пауза в игре (разметка — UI/PauseMenu.uxml). Esc (карта ввода «Menu», действие Pause):
     /// если выбран инструмент стройки — сначала снимает его (как раньше делал Esc), иначе открывает паузу,
-    /// а в паузе — закрывает её. На паузе время стоит, карты ввода игры (камера, стройка, удары…) выключены.
+    /// в паузе — закрывает её, а с открытыми настройками — возвращает из них в паузу. На паузе время стоит, карты ввода игры (камера, стройка, удары…) выключены.
     /// Под экраном проигрыша пауза не открывается: там свой экран и своя пауза времени.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -35,9 +35,12 @@ namespace Emberhold.Gameplay.Menu
         private Button resume;
         private Button settings;
         private Button mainMenu;
+        private VisualElement pausePanel;
         private float timeScaleBeforePause = 1f;
 
         public bool IsPaused { get; private set; }
+
+        public SettingsScreen SettingsScreen { get; private set; }
 
         private void OnEnable()
         {
@@ -56,10 +59,12 @@ namespace Emberhold.Gameplay.Menu
             resume = root.Q<Button>("resume");
             settings = root.Q<Button>("settings");
             mainMenu = root.Q<Button>("main-menu");
+            pausePanel = root.Q("pause-panel");
+            SettingsScreen = new SettingsScreen(root.Q("settings-screen"));
+            SettingsScreen.Closed += OnSettingsClosed;
             resume.clicked += Resume;
+            settings.clicked += OpenSettings;
             mainMenu.clicked += ExitToMainMenu;
-            settings.SetEnabled(false);
-            settings.tooltip = "Скоро";
             Show(false);
         }
 
@@ -71,6 +76,10 @@ namespace Emberhold.Gameplay.Menu
                 resume.clicked -= Resume;
             if (mainMenu != null)
                 mainMenu.clicked -= ExitToMainMenu;
+            if (settings != null)
+                settings.clicked -= OpenSettings;
+            if (SettingsScreen != null)
+                SettingsScreen.Closed -= OnSettingsClosed;
             map?.Disable();
             map = null;
             pause = null;
@@ -85,6 +94,11 @@ namespace Emberhold.Gameplay.Menu
         /// <summary>Нажатие Esc. Тесты зовут напрямую.</summary>
         public void HandleEscape()
         {
+            if (IsPaused && SettingsScreen.IsOpen)
+            {
+                SettingsScreen.Close();
+                return;
+            }
             if (IsPaused)
             {
                 Resume();
@@ -124,6 +138,8 @@ namespace Emberhold.Gameplay.Menu
             if (!IsPaused)
                 return;
             IsPaused = false;
+            if (SettingsScreen is { IsOpen: true })
+                SettingsScreen.Close();
             Time.timeScale = timeScaleBeforePause;
             foreach (var other in suspended)
                 other.Enable();
@@ -136,6 +152,21 @@ namespace Emberhold.Gameplay.Menu
         {
             Resume();
             GameScenes.LoadMainMenu();
+        }
+
+        /// <summary>Показать настройки вместо панели паузы (только на паузе).</summary>
+        public void OpenSettings()
+        {
+            if (!IsPaused)
+                return;
+            pausePanel.style.display = DisplayStyle.None;
+            SettingsScreen.Open();
+        }
+
+        private void OnSettingsClosed()
+        {
+            pausePanel.style.display = DisplayStyle.Flex;
+            settings.Focus();
         }
 
         private void Show(bool visible)

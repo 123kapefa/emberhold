@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="settings-panel" class="menu settings">
+        <ui:Label text="Настройки" class="heading" />
+        <ui:Label text="Графика" class="section" />
+        <ui:DropdownField name="resolution" label="Разрешение" class="setting" />
+        <ui:DropdownField name="display" label="Режим экрана" class="setting" />
+        <ui:DropdownField name="quality" label="Качество" class="setting" />
+        <ui:DropdownField name="frame-cap" label="Предел кадров" class="setting" />
+        <ui:Toggle name="vsync" label="Вертикальная синхронизация" class="setting" />
+        <ui:Label text="Звук" class="section" />
+        <ui:Slider name="master-volume" label="Общая громкость" low-value="0" high-value="1" class="setting" />
+        <ui:Slider name="music-volume" label="Музыка" low-value="0" high-value="1" class="setting" />
+        <ui:Slider name="effects-volume" label="Эффекты" low-value="0" high-value="1" class="setting" />
+        <ui:VisualElement class="row">
+            <ui:Button name="reset" text="Сбросить" class="menu-button row-button" />
+            <ui:Button name="back" text="Назад" class="menu-button row-button" />
+        </ui:VisualElement>
+        <ui:Label text="Изменения применяются и сохраняются сразу" class="hint" />
+    </ui:VisualElement>
+</ui:UXML>
