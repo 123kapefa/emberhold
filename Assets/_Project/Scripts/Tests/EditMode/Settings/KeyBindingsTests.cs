@@ -36,7 +36,7 @@ namespace Emberhold.Tests.EditMode.Settings
             var covered = rows.SelectMany(r => r.BindingIndices.Select(i => (r.Action, i))).ToHashSet();
             foreach (var map in asset.actionMaps)
             {
-                if (map.name is "Player" or "UI" or "Menu")
+                if (map.name is "Player" or "UI" or "Menu" or "Dev")
                     continue;
                 foreach (var action in map.actions)
                 for (var i = 0; i < action.bindings.Count; i++)
