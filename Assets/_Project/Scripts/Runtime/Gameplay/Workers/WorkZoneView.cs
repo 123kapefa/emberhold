@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Emberhold.Gameplay.Building;
 using UnityEngine;
+using Keys = Emberhold.Gameplay.Settings.KeyBindings;
 using UnityEngine.Rendering;
 
 namespace Emberhold.Gameplay.Workers
@@ -561,7 +562,7 @@ namespace Emberhold.Gameplay.Workers
                 crew.Zones.SetMaxWorkers(zone, max + people, crew.Workers.Count);
             GUILayout.Label($"Приказов в зоне: {zone.Assignment.Orders.Count}");
             GUILayout.BeginHorizontal();
-            if (zone.IsDraft && GUILayout.Button("Начать (Enter)"))
+            if (zone.IsDraft && GUILayout.Button($"Начать ({Keys.Key("Building/StartZone")})"))
                 crew.StartZone(zone);
             if (GUILayout.Button("Снять зону"))
                 crew.RemoveZone(zone);

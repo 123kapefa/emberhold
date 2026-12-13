@@ -94,9 +94,11 @@ namespace Emberhold.Gameplay.Menu
         /// <summary>Нажатие Esc. Тесты зовут напрямую.</summary>
         public void HandleEscape()
         {
+            if (ControlsPage.BlocksEscape)
+                return; // Этот Esc отменил ожидание новой клавиши.
             if (IsPaused && SettingsScreen.IsOpen)
             {
-                SettingsScreen.Close();
+                SettingsScreen.Back();
                 return;
             }
             if (IsPaused)

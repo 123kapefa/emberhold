@@ -3,6 +3,7 @@ using Emberhold.Gameplay.DayNight;
 using Emberhold.Gameplay.Enemies;
 using Emberhold.Gameplay.Lighting;
 using UnityEngine;
+using Keys = Emberhold.Gameplay.Settings.KeyBindings;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -162,7 +163,7 @@ namespace Emberhold.Gameplay.Run
             {
                 var left = Mathf.CeilToInt(Countdown.Remaining);
                 GUI.Label(new Rect(Screen.width * 0.5f - 300f, Screen.height * 0.25f, 600f, 80f),
-                    $"Костёр погас! Разожгите его за {left} с\n(L — подбросить полено)", bigLabel);
+                    $"Костёр погас! Разожгите его за {left} с\n({Keys.Key("Lighting/AddFuel")} — подбросить полено)", bigLabel);
             }
             else if (IsGameOver)
             {
@@ -172,7 +173,7 @@ namespace Emberhold.Gameplay.Run
                 GUI.Label(new Rect(box.x, box.y + 20f, box.width, 50f), "Костёр погас. Поражение", bigLabel);
                 GUI.Label(new Rect(box.x, box.y + 80f, box.width, 40f), $"Пережито ночей: {Score.NightsSurvived}", bigLabel);
                 GUI.Label(new Rect(box.x, box.y + 120f, box.width, 40f), $"Убито ползунов: {Score.CrawlersKilled}", bigLabel);
-                if (GUI.Button(new Rect(box.x + 120f, box.y + 190f, 200f, 50f), "Заново (Enter)", bigButton))
+                if (GUI.Button(new Rect(box.x + 120f, box.y + 190f, 200f, 50f), $"Заново ({Keys.Key("Run/Restart")})", bigButton))
                     Restart();
             }
         }

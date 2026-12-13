@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Keys = Emberhold.Gameplay.Settings.KeyBindings;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 
@@ -175,7 +176,7 @@ namespace Emberhold.Gameplay.DayNight
                 _ => "рассвет",
             };
             var left = cycle.Duration(Phase) * (1f - PhaseProgress) / Mathf.Max(settings.TimeScale, 0.0001f);
-            var text = $"Сутки {DayNumber}, {name}, ещё {(int)left / 60}:{(int)left % 60:00}   (N — следующая фаза)";
+            var text = $"Сутки {DayNumber}, {name}, ещё {(int)left / 60}:{(int)left % 60:00}   ({Keys.Key("DayNight/NextPhase")} — следующая фаза)";
             HudText.Right(HudText.DayRow, text);
         }
     }

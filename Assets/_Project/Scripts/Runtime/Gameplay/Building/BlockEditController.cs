@@ -10,6 +10,7 @@ using Emberhold.World.Items;
 using Emberhold.World.Trees;
 using Emberhold.World.Voxels;
 using UnityEngine;
+using Keys = Emberhold.Gameplay.Settings.KeyBindings;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 
@@ -1069,24 +1070,24 @@ namespace Emberhold.Gameplay.Building
                 var line = $"{key} — {ToolHint(tool)}";
                 GUILayout.Label(tool == Tool ? $"<b><color=#FFD34D>▶ {line}</color></b>" : $"   {line}", hintStyle);
             }
-            GUILayout.Label(Tool == BlockTool.None ? "цифра — взять инструмент, Esc — пауза" : "Esc или 0 — без инструмента, ЛКМ — применить", hintStyle);
+            GUILayout.Label(Tool == BlockTool.None ? "клавиша инструмента — взять, Esc — пауза" : $"Esc или {Keys.Key("Building/ToolNone")} — без инструмента, {Keys.Key("Building/Use")} — применить", hintStyle);
             if (Tool is BlockTool.Blueprint or BlockTool.DigOrder or BlockTool.Campfire)
-                GUILayout.Label("Shift+ЛКМ по приказу — уровень: обычный → высокий → срочный", hintStyle);
+                GUILayout.Label($"{Keys.Key("Building/RaisePriority")}+{Keys.Key("Building/Use")} по приказу — уровень: обычный → высокий → срочный", hintStyle);
             if (Tool is BlockTool.ChopZone or BlockTool.GatherZone && workers != null)
                 GUILayout.Label(workers.SelectedZone != null
-                    ? "ЛКМ по зоне — выбрать, по земле — новая зона; [ ] — радиус выбранной, Enter — начать черновик"
-                    : $"ЛКМ — поставить зону или выбрать; [ ] — радиус {workers.NewZoneRadius}", hintStyle);
+                    ? $"{Keys.Key("Building/Use")} по зоне — выбрать, по земле — новая зона; {SlabKeys()} — радиус выбранной, {Keys.Key("Building/StartZone")} — начать черновик"
+                    : $"{Keys.Key("Building/Use")} — поставить зону или выбрать; {SlabKeys()} — радиус {workers.NewZoneRadius}", hintStyle);
             if (Tool == BlockTool.DigZone && workers != null)
                 GUILayout.Label(workers.SelectedZone is LevelZone
-                    ? "ЛКМ по зоне — выбрать, протяжка по земле — новая зона; [ ] — уровень выбранной, Enter — начать черновик"
-                    : "Зажать ЛКМ и протянуть — черновик зоны: копать всё выше уровня (на блок ниже начала); настроить и «Начать»", hintStyle);
+                    ? $"{Keys.Key("Building/Use")} по зоне — выбрать, протяжка по земле — новая зона; {SlabKeys()} — уровень выбранной, {Keys.Key("Building/StartZone")} — начать черновик"
+                    : $"Зажать {Keys.Key("Building/Use")} и протянуть — черновик зоны: копать всё выше уровня (на блок ниже начала); настроить и «Начать»", hintStyle);
             if (PlacesBlocks)
             {
                 var form = BuildSelection.FormName(Selection.Form);
                 if (Selection.Form == BuildForm.Slab)
                     form += $" {Selection.SlabHeight}/16";
                 GUILayout.Label($"{form}, {BuildSelection.MaterialName(Selection.Material)}, поворот {Selection.Rotation * 90}°", hintStyle);
-                GUILayout.Label("G — форма, T — материал, щелчок ПКМ — повернуть, [ ] — высота полублока", hintStyle);
+                GUILayout.Label($"{Keys.Key("Building/NextForm")} — форма, {Keys.Key("Building/NextMaterial")} — материал, щелчок {Keys.Key("Building/Rotate")} — повернуть, {SlabKeys()} — высота полублока", hintStyle);
             }
             GUILayout.EndVertical();
             GUILayout.EndArea();
@@ -1103,24 +1104,27 @@ namespace Emberhold.Gameplay.Building
 
         private const float HintWidth = 380f;
 
+        /// <summary>Клавиши «ниже» и «выше» (полублок, радиус и уровень зоны), по умолчанию «[ ]».</summary>
+        private static string SlabKeys() => $"{Keys.Key("Building/SlabLower")} {Keys.Key("Building/SlabHigher")}";
+
         /// <summary>Клавиши инструментов, доступных в этой сцене.</summary>
         private IEnumerable<(string key, BlockTool tool)> ToolKeys()
         {
-            yield return ("1", BlockTool.Dig);
-            yield return ("2", BlockTool.Remove);
-            yield return ("3", BlockTool.Build);
+            yield return (Keys.Key("Building/ToolDig"), BlockTool.Dig);
+            yield return (Keys.Key("Building/ToolRemove"), BlockTool.Remove);
+            yield return (Keys.Key("Building/ToolBuild"), BlockTool.Build);
             if (workers == null)
                 yield break;
-            yield return ("4", BlockTool.Blueprint);
-            yield return ("5", BlockTool.DigOrder);
-            yield return ("6", BlockTool.Pallet);
+            yield return (Keys.Key("Building/ToolBlueprint"), BlockTool.Blueprint);
+            yield return (Keys.Key("Building/ToolDigOrder"), BlockTool.DigOrder);
+            yield return (Keys.Key("Building/ToolPallet"), BlockTool.Pallet);
             if (workers.BuildsCampfires)
-                yield return ("7", BlockTool.Campfire);
+                yield return (Keys.Key("Building/ToolCampfire"), BlockTool.Campfire);
             if (workers.HasForest)
-                yield return ("8", BlockTool.ChopZone);
-            yield return ("9", BlockTool.DigZone);
+                yield return (Keys.Key("Building/ToolChopZone"), BlockTool.ChopZone);
+            yield return (Keys.Key("Building/ToolDigZone"), BlockTool.DigZone);
             if (workers.HasForest)
-                yield return ("H", BlockTool.GatherZone);
+                yield return (Keys.Key("Building/ToolGatherZone"), BlockTool.GatherZone);
         }
 
         private static string ToolName(BlockTool tool) => tool switch
