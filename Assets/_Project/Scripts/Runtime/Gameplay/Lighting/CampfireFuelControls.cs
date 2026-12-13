@@ -1,4 +1,5 @@
 using UnityEngine;
+using Keys = Emberhold.Gameplay.Settings.KeyBindings;
 using UnityEngine.InputSystem;
 
 namespace Emberhold.Gameplay.Lighting
@@ -98,7 +99,7 @@ namespace Emberhold.Gameplay.Lighting
             var text = $"Костры: горят {lit} из {fires}, топливо {amount:0.0} / {capacity:0}";
             if (attacked > 0)
                 text += $", гасят ползуны: {attacked}";
-            text += $"   ночь {source.Night}: {burn:0.#} в мин на костёр   (L — полено, отладка)";
+            text += $"   ночь {source.Night}: {burn:0.#} в мин на костёр   ({Keys.Key("Lighting/AddFuel")} — полено, отладка)";
             HudText.Right(HudText.FuelRow, text, attacked > 0 ? AttackColor() : Color.white);
         }
 
